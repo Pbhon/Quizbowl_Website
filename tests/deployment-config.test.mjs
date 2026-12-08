@@ -48,6 +48,20 @@ test("local ADC is explicitly separate from hosting and errors do not disclose p
   assert.ok(issues.length);
   assert.ok(!JSON.stringify(issues).includes("C:/local-only.json"));
 });
+test("Vercel production builds verify the runtime flag and maintenance secret", () => {
+  const production = { ...base, VERCEL: "1", VERCEL_ENV: "production" };
+  const issues = deploymentIssues(production);
+  assert.ok(issues.some((issue) => issue.includes("NODE_OPTIONS")));
+  assert.ok(issues.some((issue) => issue.includes("CRON_SECRET")));
+  assert.deepEqual(
+    deploymentIssues({
+      ...production,
+      NODE_OPTIONS: "--experimental-require-module",
+      CRON_SECRET: "a".repeat(32),
+    }),
+    [],
+  );
+});
 test("enabled Gemini requires valid model/key/quotas; disabling it keeps core features deployable", () => {
   assert.deepEqual(
     deploymentIssues({ ...base, GEMINI_GENERATION_ENABLED: "false" }),

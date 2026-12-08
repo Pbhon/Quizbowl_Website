@@ -3,6 +3,18 @@ import { createPrivateKey } from "node:crypto";
 /** Validate configuration without connecting to a service or echoing secrets. */
 export function deploymentIssues(env, { local = false } = {}) {
   const issues = [];
+  if (!local && env.VERCEL === "1") {
+    if (
+      !env.NODE_OPTIONS?.split(/\s+/).includes("--experimental-require-module")
+    )
+      issues.push(
+        "Vercel Node requires NODE_OPTIONS=--experimental-require-module for Firebase Admin.",
+      );
+    if (env.VERCEL_ENV === "production" && (env.CRON_SECRET?.length ?? 0) < 32)
+      issues.push(
+        "Production requires a CRON_SECRET of at least 32 characters for data maintenance.",
+      );
+  }
   for (const name of [
     "NEXT_PUBLIC_FIREBASE_API_KEY",
     "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
