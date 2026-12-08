@@ -137,13 +137,13 @@ export function LoginForm() {
         </span>
         <p className="eyebrow">Learn together. Go further.</p>
         <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {user
+          {user && access.teamId
             ? "Your workspace is ready."
             : "A little curiosity goes a long way."}
         </h1>
         <p className="max-w-md leading-7 text-muted-foreground">
-          Sign in to join {teamName} automatically. Your school has its own
-          quizbowl workspace, with no student join code or invitation needed.
+          To join {teamName}, verify your email and ask your school
+          administrator to approve that address.
         </p>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <ShieldCheck size={18} aria-hidden />

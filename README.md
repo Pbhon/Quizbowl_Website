@@ -39,7 +39,7 @@ public web configuration are connected in the ignored `.env.local`.
 
 - **Student:** create an email/password account, edit a private display name,
   grade, and bio, change a password, and save appearance/motion preferences.
-  Signing in automatically joins the school configured for this site; no join code or invitation is needed.
+  New students join the configured school after verifying an email address approved by the school administrator.
 - **Teacher:** sign in with an account assigned by a trusted project administrator.
   Verified teachers can access the staff workspace and same-team membership data.
   Staff permissions are limited to their assigned school.

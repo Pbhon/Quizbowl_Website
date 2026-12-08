@@ -48,7 +48,7 @@ export function VerificationPanel() {
       <CardHeader>
         <CardTitle>Verify your email</CardTitle>
         <CardDescription className="leading-6">
-          Confirm {user.email} to secure your account and use staff tools.
+          Confirm {user.email} to join your school or use staff tools.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

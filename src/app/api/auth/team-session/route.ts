@@ -56,13 +56,30 @@ export async function POST(request: Request) {
     }
     const member = db.doc(`teams/${team.id}/members/${account.uid}`);
     const school = db.doc(`teams/${team.id}`);
-    await db.runTransaction(async (transaction) => {
-      const [membership, metadata, profile, legacy] = await transaction.getAll(
-        member,
-        school,
-        db.doc(`users/${account.uid}`),
-        db.doc(`memberships/${account.uid}`),
-      );
+    const teamId = await db.runTransaction(async (transaction) => {
+      const [membership, metadata, profile, staff, deletion] =
+        await transaction.getAll(
+          member,
+          school,
+          db.doc(`users/${account.uid}`),
+          db.doc(`staff/${account.uid}`),
+          db.doc(`privacyJobs/${account.uid}`),
+        );
+      if (deletion.exists) return null;
+      const role = staff.data();
+      const provisionedStaff =
+        role?.teamId === team.id && ["admin", "teacher"].includes(role.role);
+      const email = account.email?.toLowerCase();
+      const approvedEmails = (process.env.SITE_TEAM_ENROLLMENT_EMAILS || "")
+        .toLowerCase()
+        .split(",")
+        .map((address) => address.trim());
+      // getFirebaseAdmin permits this flag only in the local demo emulator.
+      const demo = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
+      const approvedStudent =
+        email && account.email_verified && approvedEmails.includes(email);
+      if (!membership.exists && !provisionedStaff && !approvedStudent && !demo)
+        return null;
       const displayName =
         profile.data()?.displayName || account.name || "QuizBowl student";
       if (!metadata.exists || metadata.data()?.displayName !== team.name)
@@ -74,10 +91,7 @@ export async function POST(request: Request) {
       if (!membership.exists)
         transaction.create(member, {
           displayName,
-          joinedAt:
-            legacy.data()?.teamId === team.id
-              ? legacy.data()?.joinedAt || FieldValue.serverTimestamp()
-              : FieldValue.serverTimestamp(),
+          joinedAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
         });
       else if (membership.data()?.displayName !== displayName)
@@ -85,8 +99,9 @@ export async function POST(request: Request) {
           displayName,
           updatedAt: FieldValue.serverTimestamp(),
         });
+      return team.id;
     });
-    return reply({ teamId: team.id }, 200);
+    return reply({ teamId }, 200);
   } catch {
     return reply(
       { message: "Your school workspace could not be loaded. Please retry." },

@@ -90,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             let profile: Profile | null = null;
             let staff: Access | null = null;
             let teamId: string | null = null;
-            const ready = new Set<string>();
+            const ready = new Set<string>(schoolId ? [] : ["membership"]);
             let failure = false;
             const publish = () => {
               if (
@@ -148,16 +148,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 },
                 failed,
               ),
-              onSnapshot(
-                doc(db, "teams", schoolId, "members", current.uid),
-                (snapshot) => {
-                  teamId = snapshot.exists() ? schoolId : null;
-                  ready.add("membership");
-                  publish();
-                },
-                failed,
-              ),
             ];
+            if (schoolId)
+              stops.push(
+                onSnapshot(
+                  doc(db, "teams", schoolId, "members", current.uid),
+                  (snapshot) => {
+                    teamId = snapshot.exists() ? schoolId : null;
+                    ready.add("membership");
+                    publish();
+                  },
+                  failed,
+                ),
+              );
           } catch (error) {
             if (ticket === generation)
               setSession({

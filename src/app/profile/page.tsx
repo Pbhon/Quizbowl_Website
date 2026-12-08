@@ -161,7 +161,7 @@ export default function ProfilePage() {
                 <p className="text-sm leading-6 text-muted-foreground">
                   {access.teamId
                     ? "Connected to " + teamName
-                    : "Your school membership is loading. Retry if your connection was interrupted."}
+                    : "Verify your email and ask your school administrator to approve that address for team access."}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Button asChild variant="outline">

@@ -55,11 +55,12 @@ roles, memberships, decks and sharing pointers. Their absence was verified throu
 Firebase Admin, and their stored testing passwords were removed. They cannot sign
 in to a deployment using that live project. The real owner account was retained.
 
-School enrollment remains automatic by the owner's earlier design: anyone who
-registers and signs in to this deployment joins its configured school. A private URL
-does not enforce a school email restriction. Keep the intended audience in mind
-when sharing the registration URL; school-domain or approval-based enrollment would
-be a separate product change.
+To approve new students, add their exact email addresses to the server-only
+`SITE_TEAM_ENROLLMENT_EMAILS` variable as a comma-separated list and redeploy.
+The account must also verify its email through Firebase. An empty list closes new
+student enrollment while keeping personal accounts available. Existing team
+members and provisioned staff retain access. Review the existing roster at launch
+because it may include accounts enrolled under the earlier open-registration policy.
 
 The deployed Firestore rules match this repository's access conditions; the only
 source difference found was comments. Existing server-only caches, quotas and deck
