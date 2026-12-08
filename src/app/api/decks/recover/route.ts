@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Auth } from "firebase-admin/auth";
 import {
   FieldValue,
   type Firestore,
@@ -44,6 +45,7 @@ async function requireAdmin(
 
 async function recoverableSource(
   db: Firestore,
+  auth: Auth,
   tx: Transaction,
   teamId: string,
   id: string,
@@ -65,12 +67,22 @@ async function recoverableSource(
     source.curatedBy !== ownerUid ||
     source.teamId !== teamId ||
     source.visibility !== "team" ||
-    id !== (source.recoveredShareId || shareId(ownerUid, deckId)) ||
-    (member.exists &&
-      role?.teamId === teamId &&
-      ["teacher", "admin"].includes(role.role))
+    id !== (source.recoveredShareId || shareId(ownerUid, deckId))
   )
     return null;
+  if (
+    member.exists &&
+    role?.teamId === teamId &&
+    ["teacher", "admin"].includes(role.role)
+  ) {
+    try {
+      const creator = await auth.getUser(ownerUid);
+      if (creator.emailVerified && !creator.disabled) return null;
+    } catch (error) {
+      if ((error as { code?: string }).code !== "auth/user-not-found")
+        throw error;
+    }
+  }
   return { deck, source, pointer };
 }
 
@@ -96,14 +108,15 @@ function failure(error: unknown) {
 export async function GET(request: Request) {
   try {
     const { uid, db } = (await authenticatePractice(request))!;
-    const verified = (await getFirebaseAdmin().auth.getUser(uid)).emailVerified;
+    const { auth } = getFirebaseAdmin();
+    const verified = (await auth.getUser(uid)).emailVerified;
     const teamId = siteTeam().id;
     const list = await db.runTransaction(async (tx) => {
       await requireAdmin(db, tx, teamId, uid, verified);
       const shares = await tx.get(db.collection(`teams/${teamId}/sharedDecks`));
       const rows = await Promise.all(
         shares.docs.map(async ({ id }) => {
-          const value = await recoverableSource(db, tx, teamId, id);
+          const value = await recoverableSource(db, auth, tx, teamId, id);
           return value
             ? { id, name: String(value.source.name || "Teacher deck") }
             : null;
@@ -134,7 +147,7 @@ export async function POST(request: Request) {
     const claim = db.doc(`teams/${teamId}/deckRecovery/${id}`);
     const original = await db.runTransaction(async (tx) => {
       await requireAdmin(db, tx, teamId, uid, verified);
-      const source = await recoverableSource(db, tx, teamId, id);
+      const source = await recoverableSource(db, auth, tx, teamId, id);
       const previous = (await tx.get(claim)).data();
       if (!source)
         throw new PracticeError(
@@ -172,7 +185,7 @@ export async function POST(request: Request) {
       const stillVerified = (await auth.getUser(uid)).emailVerified;
       await db.runTransaction(async (tx) => {
         await requireAdmin(db, tx, teamId, uid, stillVerified);
-        const current = await recoverableSource(db, tx, teamId, id);
+        const current = await recoverableSource(db, auth, tx, teamId, id);
         const activeClaim = (await tx.get(claim)).data();
         if (
           !current ||
