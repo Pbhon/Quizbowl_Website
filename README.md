@@ -484,12 +484,13 @@ Basic HTML emphasis and line breaks are retained; other markup is escaped and
 HTML attributes are removed. Older saved questions use their stored plain text;
 new QBReader questions also retain formatted parts and lead-ins.
 
-Task 7 generation is still pending. Export only reads saved card `identifiers`
-arrays containing `{ id?, clue, complexity, part, sourceExcerpt }`; complexity is
+Task 7 AI generation is available for saved cards when Gemini is enabled. Export
+reads their stored `identifiers` arrays containing
+`{ id?, clue, complexity, part, sourceExcerpt }`. Complexity is
 `simple`, `intermediate`, or `complex`, and `part` is a zero-based original answer
 index. Malformed identifiers are omitted. Each exported identifier includes
-its original official answer and verification excerpt. Export never calls AI.
-No generation UI or generation/cache/quota implementation is introduced here.
+its original official answer and verification excerpt. Export uses the saved
+cards and does not call Gemini. See the [AI generation guide](docs/ai-generation.md).
 
 Note IDs use SHA-256 over versioned original-question identities, with a saved
 identifier ID and part for clue cards. Legacy identifiers without IDs use their
