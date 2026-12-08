@@ -13,6 +13,7 @@ export type IdentifierCard = {
   complexity: keyof typeof complexityLabels;
   part: number;
   sourceExcerpt: string;
+  reviewed?: boolean;
 };
 /** Read saved generation results only; exporting never generates clues. */
 export function savedIdentifiers(
@@ -33,12 +34,13 @@ export function savedIdentifiers(
         typeof item.sourceExcerpt === "string" &&
         item.sourceExcerpt.trim(),
     )
-    .map(({ id, clue, complexity, part, sourceExcerpt }) => ({
+    .map(({ id, clue, complexity, part, sourceExcerpt, reviewed }) => ({
       ...(typeof id === "string" && id.trim() ? { id: id.trim() } : {}),
       clue,
       complexity,
       part,
       sourceExcerpt,
+      ...(reviewed === true ? { reviewed: true } : {}),
     }));
 }
 export type SavedCard = {

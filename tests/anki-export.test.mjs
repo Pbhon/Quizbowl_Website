@@ -61,6 +61,7 @@ test("note IDs survive deck copies, filters and edits; different questions and c
     part: 0,
     sourceExcerpt: "excerpt",
     complexity: "simple",
+    reviewed: true,
   };
   const generated = (identifiers) =>
     exportRows(
@@ -166,12 +167,20 @@ test("identifiers export separately with source excerpts and original part answe
             complexity: "simple",
             part: 0,
             sourceExcerpt: "called a neuron",
+            reviewed: true,
           },
           {
             clue: "Invalid",
             complexity: "complex",
             part: 8,
             sourceExcerpt: "x",
+            reviewed: true,
+          },
+          {
+            clue: "An unreviewed clue",
+            complexity: "simple",
+            part: 0,
+            sourceExcerpt: "called a neuron",
           },
         ],
       },

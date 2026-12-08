@@ -114,6 +114,13 @@ the next application reset, and active leases return their expiry. Responses car
 
 ## API and validation
 
+Generated identifiers start awaiting human review. Open the clue in the saved
+card, inspect its official answer and source excerpt, and mark it reviewed when
+the clue matches both. Anki exports and school-shared deck views include
+reviewed clues. Editing a clue or
+replacing a generated set requires review again. Review applies to the current
+deck only and does not change the shared generation cache.
+
 `POST /api/ai/clues` accepts `{deckId, cardId}` or the confirmed replacement form
 `{deckId, cardId, regenerate: true, expectedRevision}`. Unknown fields and malformed
 revision requests are rejected. `GET /api/ai/clues?deckId=...&cardId=...` reads status

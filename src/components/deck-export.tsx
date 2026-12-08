@@ -180,7 +180,8 @@ export function DeckExport({ deck, user }: { deck: StudyDeck; user: User }) {
         </p>
         {options.kind === "identifiers" && !rows.length && (
           <p>
-            No saved AI identifiers match. AI generation is not available yet.
+            No reviewed AI identifiers match. Open a saved card to generate or
+            review its clues.
           </p>
         )}
         <details className="text-sm">

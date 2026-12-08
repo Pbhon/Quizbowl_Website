@@ -150,7 +150,7 @@ function serializeDeck(
       identifiers: savedIdentifiers(
         saved.identifiers,
         saved.originalQuestion || saved.question,
-      ),
+      ).filter((identifier) => !sharedId || identifier.reviewed === true),
     };
   });
   return {
@@ -368,7 +368,8 @@ export async function mutateDeck(
       writeAudience(db, tx, uid, ref.id, audience, deck.data()!);
     } else if (
       body.action === "editIdentifier" ||
-      body.action === "removeIdentifier"
+      body.action === "removeIdentifier" ||
+      body.action === "reviewIdentifier"
     ) {
       const cardRef = ref.collection("questions").doc(documentId(body.cardId));
       const card = await tx.get(cardRef);
@@ -378,9 +379,19 @@ export async function mutateDeck(
         data.identifiers,
         data.originalQuestion || data.question,
       );
-      const index = identifiers.findIndex(
-        (clue) => clue.id === documentId(body.clueId),
-      );
+      const index =
+        body.action === "reviewIdentifier"
+          ? identifiers.findIndex(
+              (clue) =>
+                clue.id === body.clueId &&
+                clue.part === body.expectedPart &&
+                clue.sourceExcerpt === body.expectedExcerpt &&
+                clue.clue === body.expectedClue &&
+                clue.complexity === body.expectedComplexity,
+            )
+          : identifiers.findIndex(
+              (clue) => clue.id === documentId(body.clueId),
+            );
       if (index < 0)
         throw new PracticeError("Clue not found. Reload your deck.", 404);
       const current = identifiers[index];
@@ -393,14 +404,17 @@ export async function mutateDeck(
           409,
         );
       if (body.action === "removeIdentifier") identifiers.splice(index, 1);
-      else {
+      else if (body.action === "reviewIdentifier") {
+        if (current.reviewed) return { deckId: ref.id };
+        identifiers[index] = { ...current, reviewed: true };
+      } else {
         if (
           !["simple", "intermediate", "complex"].includes(
             String(body.complexity),
           )
         )
           throw new PracticeError("Choose a clue complexity.", 400);
-        identifiers[index] = {
+        const edited = {
           ...current,
           clue: deckText(body.clue, 1000, true),
           complexity: body.complexity as typeof current.complexity,
@@ -416,6 +430,8 @@ export async function mutateDeck(
       const cardRef = ref.collection("questions").doc(documentId(body.cardId));
       const card = await tx.get(cardRef);
       if (!card.exists) throw new PracticeError("Saved card not found.", 404);
+        delete edited.reviewed;
+        identifiers[index] = edited;
       if (body.action === "removeCard") tx.delete(cardRef);
       else {
         const data = card.data()!;

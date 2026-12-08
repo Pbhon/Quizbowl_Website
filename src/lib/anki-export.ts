@@ -130,8 +130,9 @@ export function exportRows(
         savedIdentifiers(card.identifiers, card.originalQuestion)
           .filter(
             (identifier) =>
-              !options.complexity ||
-              identifier.complexity === options.complexity,
+              identifier.reviewed === true &&
+              (!options.complexity ||
+                identifier.complexity === options.complexity),
           )
           .map((identifier) => ({
             noteId: stableNoteId(card, identifier),

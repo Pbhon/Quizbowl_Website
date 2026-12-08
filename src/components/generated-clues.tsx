@@ -159,7 +159,10 @@ export function GeneratedClues({
                 {card.originalQuestion.source || "QBReader database"}
               </p>
             </details>
-            {canEdit && clue.id && (
+            {!clue.reviewed && (
+              <p className="text-sm">Awaiting review for export</p>
+            )}
+            {canEdit && (
               <ClueEditor
                 key={JSON.stringify(clue)}
                 user={user}
@@ -256,6 +259,27 @@ function ClueEditor({
   const [complexity, setComplexity] = useState(clue.complexity);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  async function review() {
+    setBusy(true);
+    setError("");
+    try {
+      await editSavedClue(user, {
+        action: "reviewIdentifier",
+        deckId,
+        cardId,
+        clueId: clue.id,
+        expectedClue: clue.clue,
+        expectedComplexity: clue.complexity,
+        expectedPart: clue.part,
+        expectedExcerpt: clue.sourceExcerpt,
+      });
+      refresh();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -300,16 +324,25 @@ function ClueEditor({
   }
   return (
     <div className="space-y-2">
-      <Button variant="outline" onClick={() => setOpen(!open)}>
-        Edit clue
-      </Button>
-      <Button
-        variant="ghost"
-        disabled={busy}
-        onClick={() => setRemoving(!removing)}
-      >
-        Remove clue
-      </Button>
+      {!clue.reviewed && (
+        <Button variant="outline" disabled={busy} onClick={() => void review()}>
+          Mark clue reviewed
+        </Button>
+      )}
+      {clue.id && (
+        <Button variant="outline" onClick={() => setOpen(!open)}>
+          Edit clue
+        </Button>
+      )}
+      {clue.id && (
+        <Button
+          variant="ghost"
+          disabled={busy}
+          onClick={() => setRemoving(!removing)}
+        >
+          Remove clue
+        </Button>
+      )}
       {removing && (
         <div className="space-y-2">
           <p>

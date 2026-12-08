@@ -88,6 +88,7 @@ export const fixtureDeck = {
         complexity: "simple",
         part: 0,
         sourceExcerpt: question.parts[0],
+        reviewed: true,
       },
     ],
   })),
