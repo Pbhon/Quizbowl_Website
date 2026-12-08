@@ -19,6 +19,13 @@ export type Attempt = {
   answer: string;
   outcome: Outcome;
 };
+export function canRestoreQuestionFormatting(question: Question) {
+  return (
+    /^[a-f0-9]{24}$/i.test(question.id) &&
+    (!question.formattedParts ||
+      (Boolean(question.leadin) && !question.formattedLeadin))
+  );
+}
 export const subjects: Record<string, string[]> = {
   Literature: [
     "American Literature",

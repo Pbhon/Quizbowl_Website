@@ -12,6 +12,7 @@ import { Input } from "./ui/input";
 import { Card, CardContent } from "./ui/card";
 import { FormField, Notice } from "./form-field";
 import { matchesCard, type StudyDeck, type SavedCard } from "@/lib/decks";
+import { canRestoreQuestionFormatting } from "@/lib/practice";
 import { DeckExport } from "./deck-export";
 import { GeneratedClues } from "./generated-clues";
 import { requestClues } from "@/lib/clue-client";
@@ -1037,6 +1038,26 @@ function SavedCardPanel({
         deckId,
         cardId: card.id,
       });
+  async function restoreFormatting() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/decks/formatting", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${await user.getIdToken()}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ deckId, cardId: card.id }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+      refresh();
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
       refresh();
     } catch (failure) {
       setError(message(failure));
@@ -1089,6 +1110,15 @@ function SavedCardPanel({
           <div className="space-y-2">
             <p>Remove this card from this deck?</p>
             <Button disabled={busy} onClick={() => void remove()}>
+            {canRestoreQuestionFormatting(card.originalQuestion) && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => void restoreFormatting()}
+              >
+                Restore QBReader formatting
+              </Button>
+            )}
               Confirm remove card
             </Button>
           </div>

@@ -10,9 +10,14 @@ export async function qbreader(
   params: URLSearchParams,
 ): Promise<Record<string, unknown>> {
   if (
-    !["check-answer", "query", "random-tossup", "random-bonus"].includes(
-      endpoint,
-    )
+    ![
+      "check-answer",
+      "query",
+      "random-tossup",
+      "random-bonus",
+      "tossup",
+      "bonus",
+    ].includes(endpoint)
   )
     throw new Error("Invalid QBReader endpoint.");
   // Random retrieval stays random. Deterministic answer checks can be reused
