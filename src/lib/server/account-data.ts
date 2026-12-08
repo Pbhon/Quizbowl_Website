@@ -19,39 +19,43 @@ export function requireRecentAuthentication(
     );
 }
 /** Only authenticated-owner references can enter this traversal. No caller paths. */
-export async function exportAccountData(db: Firestore, uid: string) {
-  const records: { path: string; data: unknown }[] = [];
-  let bytes = 0;
-  async function visit(ref: DocumentReference) {
-    const snapshot = await ref.get();
-    if (snapshot.exists) {
-      const record = { path: ref.path, data: snapshot.data() };
-      bytes += Buffer.byteLength(JSON.stringify(record), "utf8");
-      if (records.length >= 5000 || bytes > 16 * 1024 * 1024)
-        throw new PracticeError(
-          "Your export needs school operator assistance because of its size.",
-          413,
-        );
-      records.push(record);
+export async function* accountRecords(db: Firestore, uid: string) {
+  async function* visit(
+    refs: DocumentReference[],
+  ): AsyncGenerator<{ path: string; data: unknown }> {
+    const batchSize = 24;
+    for (let start = 0; start < refs.length; start += batchSize) {
+      const batch = refs.slice(start, start + batchSize);
+      const snapshots = await db.getAll(...batch);
+      for (const snapshot of snapshots)
+        if (snapshot.exists)
+          yield { path: snapshot.ref.path, data: snapshot.data() };
+      const childCollections = await Promise.all(
+        batch.map((ref) => ref.listCollections()),
+      );
+      // listDocuments includes missing parents with surviving children.
+      for (const collection of childCollections.flat())
+        yield* visit(await collection.listDocuments());
     }
-    // listDocuments also finds missing parent documents with surviving children.
-    for (const collection of await ref.listCollections())
-      for (const child of await collection.listDocuments()) await visit(child);
   }
-  await visit(db.doc(`users/${uid}`));
-  await visit(db.doc(`staff/${uid}`));
-  await visit(db.doc(`memberships/${uid}`));
-  await visit(db.doc(`privacyJobs/${uid}`));
+  yield* visit(
+    ["users", "staff", "memberships", "privacyJobs"].map((collection) =>
+      db.doc(`${collection}/${uid}`),
+    ),
+  );
   for (const team of await db.collection("teams").listDocuments()) {
-    await visit(team.collection("members").doc(uid));
-    for (const assignment of await team
-      .collection("assignments")
-      .listDocuments())
-      await visit(assignment.collection("progress").doc(uid));
-    for (const event of await team.collection("events").listDocuments())
-      await visit(event.collection("rsvps").doc(uid));
+    const [assignments, events] = await Promise.all([
+      team.collection("assignments").listDocuments(),
+      team.collection("events").listDocuments(),
+    ]);
+    yield* visit([
+      team.collection("members").doc(uid),
+      ...assignments.map((assignment) =>
+        assignment.collection("progress").doc(uid),
+      ),
+      ...events.map((event) => event.collection("rsvps").doc(uid)),
+    ]);
   }
-  return { schemaVersion: 1, exportedAt: new Date().toISOString(), records };
 }
 export async function requestAccountDeletion(db: Firestore, uid: string) {
   const ref = db.doc(`privacyJobs/${uid}`);

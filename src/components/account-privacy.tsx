@@ -42,11 +42,16 @@ export function AccountPrivacy() {
         );
       if (confirm) {
         setMessage(
-          "Deletion requested. Your school operator must process it; your data remains until processing finishes.",
+          "Deletion requested. Scheduled processing can take about two days.",
         );
         setConfirm(false);
       } else {
-        const url = URL.createObjectURL(await response.blob());
+        const archive = await response.blob();
+        if ((await archive.slice(-3).text()) !== "]}\n")
+          throw new Error(
+            "The data download was interrupted. Please try again.",
+          );
+        const url = URL.createObjectURL(archive);
         const link = document.createElement("a");
         link.href = url;
         link.download = "quizbowl-account-data.json";
@@ -99,9 +104,9 @@ export function AccountPrivacy() {
           {confirm && (
             <Notice>
               Confirm that you want your account and personal data deleted. Your
-              school operator will process this request. Completed deletion
-              cannot be undone. Shared copies and school-authored material may
-              remain.
+              scheduled maintenance job will process this request. Completed
+              deletion cannot be undone. Shared copies and school-authored
+              material may remain.
             </Notice>
           )}
           <div className="flex flex-wrap gap-3">

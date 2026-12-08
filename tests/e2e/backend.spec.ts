@@ -74,9 +74,7 @@ test("settings download only owner data and queue an explicitly confirmed self d
       .click();
     expect((await deletionResponse).status()).toBe(202);
     await expect(
-      page.getByText(
-        /Deletion requested\. Your school operator must process it/,
-      ),
+      page.getByText(/Deletion requested\. Scheduled processing/),
     ).toBeVisible();
     expect((await db.doc(`privacyJobs/${user.uid}`).get()).data()?.status).toBe(
       "requested",

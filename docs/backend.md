@@ -163,9 +163,9 @@ original-source data sent for explicit AI generation. `GET /api/account/data`
 downloads the authenticated user's Firebase account details, complete nested user
 records, own staff/membership records, own assignment progress and own RSVPs,
 including surviving personal records from former schools. It never exports other
-students' records or accepts a caller-selected UID/path. Exports cap at 5,000 records
-and 16 MiB; larger exports require an operator-assisted export from Firebase.
-The downloaded JSON preserves Firestore's serialized timestamp representation.
+students' records or accepts a caller-selected UID/path. The JSON streams in
+bounded batches and preserves Firestore's serialized timestamp representation.
+Interrupted downloads can be retried from Settings.
 
 Both download and deletion requests require authentication within five minutes.
 The settings form reauthenticates with the current password and clears it after
