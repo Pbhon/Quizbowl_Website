@@ -148,10 +148,21 @@ export async function processDeletion(db, auth, job, apply, now = Date.now()) {
   await job.delete();
   return "erased";
 }
+/**
+ * @param {import("firebase-admin/firestore").Firestore} db
+ * @param {import("firebase-admin/auth").Auth} auth
+ * @param {{ apply?: boolean, days?: number, deletions?: boolean, now?: number, continueAfterJobError?: boolean }} options
+ */
 export async function maintainData(
   db,
   auth,
-  { apply = false, days, deletions = false, now = Date.now() } = {},
+  {
+    apply = false,
+    days,
+    deletions = false,
+    now = Date.now(),
+    continueAfterJobError = false,
+  } = {},
 ) {
   const result = {
     apply,
@@ -159,8 +170,20 @@ export async function maintainData(
     sessions: 0,
     dailySummaries: 0,
     reviews: 0,
+    deletionErrors: 0,
     deletionStates: {},
   };
+  if (deletions)
+    for (const job of await db.collection("privacyJobs").listDocuments()) {
+      try {
+        const status = await processDeletion(db, auth, job, apply, now);
+        result.deletionStates[status] =
+          (result.deletionStates[status] || 0) + 1;
+      } catch (error) {
+        if (!continueAfterJobError) throw error;
+        result.deletionErrors++;
+      }
+    }
   for (const collection of ["apiRateLimits", "aiGenerationUsage"])
     result.expiredEphemeral += await removeQuery(
       db,
@@ -231,11 +254,6 @@ export async function maintainData(
       apply,
     );
   }
-  if (deletions)
-    for (const job of await db.collection("privacyJobs").listDocuments()) {
-      const status = await processDeletion(db, auth, job, apply, now);
-      result.deletionStates[status] = (result.deletionStates[status] || 0) + 1;
-    }
   return result;
 }
 async function main() {

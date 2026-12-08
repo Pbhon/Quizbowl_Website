@@ -171,8 +171,7 @@ Both download and deletion requests require authentication within five minutes.
 The settings form reauthenticates with the current password and clears it after
 success. `POST /api/account/data` accepts only `{ "action": "request-deletion" }`
 and idempotently queues `privacyJobs/{authenticatedUid}`. An inline confirmation
-states that the operator must process the request and that data is retained until
-processing completes. This request never erases data immediately or emails anyone.
+describes scheduled processing. The request enqueues work for the daily Vercel job.
 
 The trusted maintenance command previews changes by default. The operator selects
 the project and a school-approved retention duration (30–3,650 days); no destructive
@@ -211,10 +210,13 @@ copies in other accounts, downloaded exports and provider backups are outside th
 erasure path. Operators must review free-text mentions and apply their own backup
 retention policies.
 
-Run maintenance on the operator's chosen schedule and monitor its exit status;
-this task does not install a scheduler or run cleanup against production. Without
-an operator run, history is retained and deletion requests remain queued. To process
-only quota expiry, omit `--retention-days` and `--deletions`.
+Vercel runs scheduled maintenance daily in the 08:00 UTC hour. Configure a
+production `CRON_SECRET` of at least 32 random characters. Jobs usually need two
+runs to complete the disable and erase phases. Set `DATA_RETENTION_DAYS` only
+after the school approves a history retention period. With that variable blank,
+the job processes deletion requests and removes expired quota records. The
+operator can preview work with the command above and retry failed runs while the
+scheduled job is idle.
 
 Validation: `pnpm test:backend`, `pnpm test:backend:emulator`, `pnpm test:practice`,
 `pnpm test:rules`, and the desktop/mobile `tests/e2e/backend.spec.ts`. Set
