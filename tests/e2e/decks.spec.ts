@@ -231,17 +231,18 @@ test("decks: topic import, stars, multiple destinations, edits, flashcards and o
     await expect(
       deck.getByRole("button", { name: "Download Anki package", exact: true }),
     ).toBeDisabled();
-    await deck
+    const reviewedCard = deck
       .locator("summary")
       .filter({ hasText: "Difficulty" })
-      .last()
-      .click();
+      .last();
+    await reviewedCard.click();
     await deck
       .getByRole("button", { name: "Mark clue reviewed", exact: true })
       .click();
     await expect(
       deck.getByText("1 cards match the export filters.", { exact: true }),
     ).toBeVisible();
+    await reviewedCard.click();
     await deck.getByLabel("Clue complexity").selectOption("complex");
     await expect(
       deck.getByRole("button", { name: "Download Anki package", exact: true }),
