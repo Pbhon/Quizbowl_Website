@@ -35,6 +35,13 @@ async function signIn(page: Page, email: string) {
     page.getByText("You’re signed in", { exact: true }),
   ).toBeVisible();
 }
+async function signOut(page: Page) {
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(
+    header.getByRole("link", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+}
 test("team dashboard and review routes require authentication and no-store", async ({
   page,
   request,
@@ -247,7 +254,7 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
     expect(
       (await db.collection(`users/${alice.uid}/studyReviews`).get()).size,
     ).toBe(1);
-    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await signOut(page);
     await signIn(page, teacher.email!);
     await page.goto("/team");
     await expect(
@@ -356,7 +363,7 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
     await expect(
       page.getByText("Questions attempted: 1", { exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await signOut(page);
     await signIn(page, bob.email!);
     await page.goto("/team");
     await expect(
