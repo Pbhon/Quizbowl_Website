@@ -21,7 +21,7 @@ Official references: [GPT-6.1 Sol](https://developers.openai.com/api/docs/models
 - [x] **[Low]** Connect GitHub repository to Vercel
 - [x] **[Low]** Create responsive website layout and navigation
 
-Initialization status (2026-10-08): Firebase project quizbowl-66145 is connected through Git-ignored local environment variables. Email/password Authentication is enabled, local development domains are authorized, and Firestore profile rules/indexes are deployed. Live registration, profile persistence, sign-out, and sign-in were verified with a temporary account; the test account and profile were removed afterward. The GitHub-to-Vercel connection still requires the intended repository and Vercel destination; see README.md for setup steps.
+Firebase project quizbowl-66145 is connected through Git-ignored local environment variables. Email/password Authentication is enabled and Firestore profile rules and indexes are deployed. GitHub deploys to the linked Vercel project, and Firebase Authentication authorizes the production hostname. See [deployment readiness](docs/deployment.md) for current setup.
 
 ## 2. User Accounts & Authentication
 - [x] **[Medium]** Student login and registration

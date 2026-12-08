@@ -94,8 +94,8 @@ Default limits: 20 attempts per student per UTC day, 400 per deployment per UTC 
 Malformed configuration fails closed. Limits apply to regeneration too; failures
 consume quota, cache hits do not. The API proxy also caps generation/status requests
 at 10 per minute per authenticated account. Daily application quotas reset at UTC
-midnight, which may differ from Google's quota reset. Usage expires through the
-existing retention command; nothing installs a background cleanup service.
+midnight, which may differ from Google's quota reset. The daily maintenance job
+removes expired usage records.
 
 The student's daily counter loads automatically beside every save-and-generate
 option and editable saved-card generation panel. All counters for the signed-in
