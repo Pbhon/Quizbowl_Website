@@ -112,6 +112,7 @@ export async function calendarWorkspace(
   db: Firestore,
   uid: string,
   verified: boolean,
+  feed = false,
 ): Promise<CalendarWorkspace> {
   return db.runTransaction(async (tx) => {
     const { teamId, isAdmin } = await calendarAccess(db, tx, uid, verified);
@@ -150,6 +151,7 @@ export async function calendarWorkspace(
       const deadline = assignmentDeadline(doc.id, doc.data(), uid, isAdmin);
       if (deadline) events.push(deadline);
     }
+    if (feed) return { isAdmin: false, events, announcements: [] };
     for (const event of events.filter(
       (event) => event.type !== "assignment" && event.rsvpEnabled,
     )) {

@@ -3,7 +3,7 @@ import vm from "node:vm";
 import test from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 class PracticeError extends Error {
   constructor(message, status) {
     super(message);
@@ -33,6 +33,7 @@ function load(path, imports = {}) {
       Request,
       Response,
       URL,
+      URLSearchParams,
     },
   );
   return mod.exports;
@@ -414,6 +415,9 @@ test("calendar API uses authenticated identity, current verification and private
     "@/lib/server/calendar-export": {
       calendarICS: () => "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n",
     },
+    "@/lib/server/calendar-subscription": {
+      changeCalendarSubscription: async () => ({ revoked: true }),
+    },
     "@/lib/server/site-team": { siteTeam: () => ({ id: "school" }) },
   });
   const response = await GET(
@@ -449,4 +453,50 @@ test("calendar API uses authenticated identity, current verification and private
     ).status,
     413,
   );
+});
+
+test("calendar links are member-scoped, replaceable and revocable", async () => {
+  const { changeCalendarSubscription, subscribedCalendarAccount } = load(
+    "src/lib/server/calendar-subscription.ts",
+    {
+      "server-only": {},
+      "node:crypto": { createHash, randomBytes, timingSafeEqual },
+      "./site-team": { siteTeam: () => ({ id: "school" }) },
+      "./practice-persistence": { PracticeError },
+    },
+  );
+  const records = new Map([["teams/school/members/member", {}]]);
+  const read = async (...refs) =>
+    refs.map(({ path }) => ({
+      exists: records.has(path),
+      data: () => records.get(path),
+    }));
+  const db = {
+    doc: (path) => ({ path, delete: () => records.delete(path) }),
+    getAll: read,
+    runTransaction: (run) =>
+      run({ getAll: read, set: ({ path }, data) => records.set(path, data) }),
+  };
+  const url = (path) => new URL(path, "https://school.example");
+  await assert.rejects(changeCalendarSubscription(db, "visitor", "issue"), {
+    status: 403,
+  });
+  const first = url(
+    (await changeCalendarSubscription(db, "member", "issue")).path,
+  );
+  assert.equal(await subscribedCalendarAccount(db, first), "member");
+  assert.notEqual(
+    records.get("users/member/calendarSubscriptions/feed").digest,
+    first.searchParams.get("key"),
+  );
+  const second = url(
+    (await changeCalendarSubscription(db, "member", "issue")).path,
+  );
+  assert.equal(await subscribedCalendarAccount(db, first), null);
+  assert.equal(await subscribedCalendarAccount(db, second), "member");
+  records.set("privacyJobs/member", {});
+  assert.equal(await subscribedCalendarAccount(db, second), null);
+  records.delete("privacyJobs/member");
+  await changeCalendarSubscription(db, "member", "revoke");
+  assert.equal(await subscribedCalendarAccount(db, second), null);
 });

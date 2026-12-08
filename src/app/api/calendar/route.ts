@@ -5,6 +5,7 @@ import {
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import { calendarWorkspace, saveCalendar } from "@/lib/server/calendar";
 import { calendarICS } from "@/lib/server/calendar-export";
+import { changeCalendarSubscription } from "@/lib/server/calendar-subscription";
 import { siteTeam } from "@/lib/server/site-team";
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store", Vary: "Authorization" };
@@ -47,6 +48,11 @@ export async function POST(request: Request) {
     const body = JSON.parse(text);
     if (!body || typeof body !== "object" || Array.isArray(body))
       throw new PracticeError("Invalid calendar request.", 400);
+    if (body.kind === "subscription")
+      return Response.json(
+        await changeCalendarSubscription(account.db, account.uid, body.action),
+        { headers },
+      );
     return Response.json(
       await saveCalendar(account.db, account.uid, user.emailVerified, body),
       { headers },

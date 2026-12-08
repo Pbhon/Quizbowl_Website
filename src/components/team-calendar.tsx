@@ -117,11 +117,10 @@ function Calendar({ user }: { user: User }) {
             {exporting ? "Exporting…" : "Export calendar (.ics)"}
           </Button>
           <p className="text-sm text-muted-foreground">
-            Import published events and your assignment deadlines into your
-            calendar app. This is a snapshot; download again after changes.
-            Imported copies stay in your calendar when a team event is
-            unpublished.
+            Download a one-time copy of published events and your assignment
+            deadlines.
           </p>
+          <CalendarSubscription user={user} />
         </div>
       )}
       {!data && !error && <Notice>Loading calendar…</Notice>}
@@ -188,6 +187,72 @@ function Calendar({ user }: { user: User }) {
           </CardContent>
         </Card>
       ))}
+    </div>
+  );
+}
+
+function CalendarSubscription({ user }: { user: User }) {
+  const [address, setAddress] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  async function change(action: "issue" | "revoke") {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await calendarRequest(user, {
+        kind: "subscription",
+        action,
+      });
+      setAddress(
+        result.path ? new URL(result.path, window.location.origin).href : "",
+      );
+      setMessage(
+        action === "revoke"
+          ? "Calendar link revoked."
+          : "New link created. Any previous link has been revoked.",
+      );
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-3 border-t pt-3">
+      <p className="text-sm text-muted-foreground">
+        Subscribe by URL in your calendar app to receive changes when it
+        refreshes. Keep the link private. Anyone with it can see your feed.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => change("issue")}
+        >
+          Create new subscription link
+        </Button>
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => change("revoke")}
+        >
+          Revoke subscription link
+        </Button>
+      </div>
+      {address && (
+        <FormField id="calendar-feed-address" label="Private subscription URL">
+          <Input
+            id="calendar-feed-address"
+            readOnly
+            value={address}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </FormField>
+      )}
+      {message && <Notice>{message}</Notice>}
+      {error && <Notice error>{error}</Notice>}
     </div>
   );
 }
