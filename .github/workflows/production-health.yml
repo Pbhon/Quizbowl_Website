@@ -1,0 +1,17 @@
+name: Production health
+on:
+  schedule:
+    - cron: '37 10 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production login and daily maintenance
+        env:
+          SITE_URL: https://quizbowl-website.vercel.app
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 20 --output /dev/null "$SITE_URL/login"
+          curl --fail --silent --show-error --retry 2 --max-time 20 --output /dev/null "$SITE_URL/internal/health"

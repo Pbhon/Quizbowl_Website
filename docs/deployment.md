@@ -1,7 +1,12 @@
 # Team deployment readiness
 
-Audit date: 2026-10-18. The repository is prepared for deployment; the production
-hosting setup and the owner's email verification still need completion.
+Production is linked to `Pbhon/Quizbowl_Website` in Vercel and serves
+`https://quizbowl-website.vercel.app`. The Firebase Authentication authorized
+domains list includes that hostname. The owner still needs to verify their email.
+
+On 2026-12-08 the exposed Firebase Admin key was replaced in Vercel and disabled
+in Google Cloud after the replacement passed a production smoke check. The old
+local Vercel import was cleared.
 
 ## Required launch steps
 
@@ -17,9 +22,10 @@ hosting setup and the owner's email verification still need completion.
    Set `GEMINI_STUDENT_DAILY_LIMIT=20` and
    `GEMINI_DEPLOYMENT_DAILY_LIMIT=400` (team-wide). Redeploy after changing Vercel
    variables; an older explicit value of 200 overrides the new default.
-3. Add the final hostname to Firebase Authentication's authorized domains.
-   The live project currently authorizes Firebase's default hosts, localhost and
-   127.0.0.1. No Vercel/custom production hostname was present during the audit.
+   Set `NODE_OPTIONS=--experimental-require-module` so Vercel's Node runtime
+   can load Firebase Admin's `jwks-rsa` and `jose` dependency chain. The build
+   checks that flag and the production `CRON_SECRET` before deploying.
+3. Add any replacement production hostname to Firebase Authentication's authorized domains.
 4. The existing owner administrator must verify their email using **Profile → Send
    verification email**, complete the emailed link, then refresh verification.
    Its administrator role and school membership are correct; its email was still
@@ -40,7 +46,6 @@ node --env-file=.env.hosting scripts/check-deployment.mjs
 
 `node --env-file=.env.local scripts/check-deployment.mjs --local` explicitly permits
 local ADC credentials. Passing that local check does not verify the hosted setup.
-No hosting project or production URL was linked in this checkout during the audit.
 
 ## Accounts and data isolation
 
@@ -82,12 +87,26 @@ changes. Confirm free-tier/billing status and actual project quota in AI Studio;
 set application quotas no higher than the provider allowance. See
 [ai-generation.md](ai-generation.md) for exact cache, quota and retry behavior.
 
-Choose and document a maintenance owner, retention/backup policy and monitoring
-routine before team rollout. The existing [backend maintenance command](backend.md)
-previews retention/deletion work and can remove expired quota buckets without
-deleting practice history. No maintenance scheduler, alert subscription or backup
-policy is installed by this repository. Vercel's request/function logs can be used
-to investigate failures; do not put credentials or student answers into logs.
+### Operations ownership
+
+The project owner handles production failures and deletion requests until they
+delegate these duties to another authorized school operator. Production Health
+in GitHub Actions checks the login page and the latest maintenance result daily.
+Enable GitHub Actions failure notifications for the repository and confirm a
+test run from Actions. If maintenance fails, check the Vercel function logs,
+verify the production `CRON_SECRET`, and use the
+[maintenance command](backend.md) to preview and retry pending work. Keep
+credentials and personal data out of logs and notifications.
+
+Keep practice history until the school approves a duration and configures
+`DATA_RETENTION_DAYS`. For managed recovery, use daily Firestore backups with
+seven days of retention once billing is approved. The live Firebase project had
+billing disabled and no schedules at the most recent check. The owner should
+check backup freshness weekly and verify restoration to an isolated database
+before relying on the schedule. Before restoring access to any recovered data,
+reconcile the recovery copy against current account closures and deletions.
+Firebase Authentication users and project settings require their own recovery
+plan and are outside Firestore backups.
 
 ## Repeatable checks
 
