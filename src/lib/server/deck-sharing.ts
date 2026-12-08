@@ -17,9 +17,10 @@ export function shareRef(
   teamId: string,
   uid: string,
   deckId: string,
+  stableShareId?: string,
 ) {
   return db.doc(
-    `teams/${documentId(teamId)}/sharedDecks/${shareId(uid, deckId)}`,
+    `teams/${documentId(teamId)}/sharedDecks/${stableShareId || shareId(uid, deckId)}`,
   );
 }
 
@@ -60,12 +61,17 @@ export function writeAudience(
   uid: string,
   deckId: string,
   next: { visibility: "private" | "team"; teamId: string | null },
-  previous: { teamId?: string } = {},
+  previous: { teamId?: string; recoveredShareId?: string } = {},
 ) {
   if (previous.teamId && previous.teamId !== next.teamId)
-    tx.delete(shareRef(db, previous.teamId, uid, deckId));
+    tx.delete(
+      shareRef(db, previous.teamId, uid, deckId, previous.recoveredShareId),
+    );
   if (next.visibility === "team" && next.teamId)
-    tx.set(shareRef(db, next.teamId, uid, deckId), { ownerUid: uid, deckId });
+    tx.set(shareRef(db, next.teamId, uid, deckId, previous.recoveredShareId), {
+      ownerUid: uid,
+      deckId,
+    });
 }
 
 // A share directory entry is only a pointer, never authorization on its own.
@@ -86,13 +92,12 @@ export async function readableShare(
   const data = index.data()!;
   const ownerUid = documentId(data.ownerUid),
     deckId = documentId(data.deckId);
-  if (index.id !== shareId(ownerUid, deckId))
-    throw new PracticeError("Shared deck is unavailable.", 404);
   const deck = await tx.get(db.doc(`users/${ownerUid}/decks/${deckId}`));
   if (
     !deck.exists ||
     deck.data()!.visibility !== "team" ||
-    deck.data()!.teamId !== teamId
+    deck.data()!.teamId !== teamId ||
+    index.id !== (deck.data()!.recoveredShareId || shareId(ownerUid, deckId))
   )
     throw new PracticeError("Shared deck is unavailable.", 404);
   if (deck.data()!.curatedBy) {

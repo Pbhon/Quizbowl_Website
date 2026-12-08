@@ -239,9 +239,6 @@ export function QuestionDeckActions({
     </div>
   );
 }
-          {deck.cards.length > 0 && (
-            <AnkiReviewImport deck={deck} user={user} />
-          )}
 
 export function StudyDecks({
   teacherCurated = false,
@@ -278,6 +275,7 @@ function DeckWorkspace({
   user: User;
   teacherCurated: boolean;
 }) {
+  const { access } = useAuth();
   const [decks, setDecks] = useState<StudyDeck[] | null>(null);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -311,6 +309,9 @@ function DeckWorkspace({
         refresh={refresh}
         teacherCurated={teacherCurated}
       />
+      {teacherCurated && access.role === "admin" && (
+        <TeacherDeckRecovery user={user} refresh={refresh} />
+      )}
       <div className="flex flex-wrap gap-3">
         <Button variant="outline" asChild>
           <Link href="/history">Save questions from history</Link>
@@ -697,6 +698,9 @@ function DeckPanel({
             )}
           </div>
           <DeckExport deck={deck} user={user} />
+          {deck.cards.length > 0 && (
+            <AnkiReviewImport deck={deck} user={user} />
+          )}
           {deleting && (
             <div className="space-y-2 rounded-lg border p-3">
               <p>
@@ -1034,15 +1038,6 @@ function SavedCardPanel({
     [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  async function remove() {
-    setBusy(true);
-    setError("");
-    try {
-      await deckRequest(user, {
-        action: "removeCard",
-        deckId,
-        cardId: card.id,
-      });
   async function restoreFormatting() {
     setBusy(true);
     setError("");
@@ -1063,6 +1058,15 @@ function SavedCardPanel({
       setBusy(false);
     }
   }
+  async function remove() {
+    setBusy(true);
+    setError("");
+    try {
+      await deckRequest(user, {
+        action: "removeCard",
+        deckId,
+        cardId: card.id,
+      });
       refresh();
     } catch (failure) {
       setError(message(failure));
@@ -1106,15 +1110,6 @@ function SavedCardPanel({
             <Button variant="outline" onClick={() => setEditing(!editing)}>
               Edit card
             </Button>
-            <Button variant="ghost" onClick={() => setRemoving(!removing)}>
-              Remove card
-            </Button>
-          </div>
-        )}
-        {removing && (
-          <div className="space-y-2">
-            <p>Remove this card from this deck?</p>
-            <Button disabled={busy} onClick={() => void remove()}>
             {canRestoreQuestionFormatting(card.originalQuestion) && (
               <Button
                 variant="outline"
@@ -1124,6 +1119,15 @@ function SavedCardPanel({
                 Restore QBReader formatting
               </Button>
             )}
+            <Button variant="ghost" onClick={() => setRemoving(!removing)}>
+              Remove card
+            </Button>
+          </div>
+        )}
+        {removing && (
+          <div className="space-y-2">
+            <p>Remove this card from this deck?</p>
+            <Button disabled={busy} onClick={() => void remove()}>
               Confirm remove card
             </Button>
           </div>

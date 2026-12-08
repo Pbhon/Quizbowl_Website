@@ -71,14 +71,16 @@ export async function studyDecks(db: Firestore, uid: string, verified = false) {
     staff.data()?.teamId === siteTeam().id &&
     ["teacher", "admin"].includes(staff.data()?.role);
   const owned = await Promise.all(
-    decks.docs.map(async (doc) => {
-      return serializeDeck(
-        doc,
-        await doc.ref.collection("questions").get(),
-        doc.data().curatedBy === undefined ||
-          (doc.data().curatedBy === uid && canCurate),
-      );
-    }),
+    decks.docs
+      .filter((doc) => !doc.data().handoffPending)
+      .map(async (doc) => {
+        return serializeDeck(
+          doc,
+          await doc.ref.collection("questions").get(),
+          doc.data().curatedBy === undefined ||
+            (doc.data().curatedBy === uid && canCurate),
+        );
+      }),
   );
   const teamId = siteTeam().id;
   if (!(await db.doc(`teams/${teamId}/members/${uid}`).get()).exists)
@@ -115,7 +117,8 @@ export async function exportDeck(
       sharedId !== undefined
         ? await readableShare(db, tx, uid, sharedId)
         : await tx.get(deckRef(db, uid, deckId));
-    if (!doc.exists) throw new PracticeError("Study deck not found.", 404);
+    if (!doc.exists || doc.data()?.handoffPending)
+      throw new PracticeError("Study deck not found.", 404);
     const cards = await tx.get(doc.ref.collection("questions").limit(5001));
     if (cards.size > 5000)
       throw new PracticeError(
@@ -312,7 +315,15 @@ export async function mutateDeck(
       if (!deck.exists) throw new PracticeError("Study deck not found.", 404);
       await requireDeckEditor(db, tx, uid, deck.data()!, verified);
       if (deck.data()!.teamId)
-        tx.delete(shareRef(db, deck.data()!.teamId, uid, ref.id));
+        tx.delete(
+          shareRef(
+            db,
+            deck.data()!.teamId,
+            uid,
+            ref.id,
+            deck.data()!.recoveredShareId,
+          ),
+        );
       tx.delete(ref);
     });
     await db.recursiveDelete(ref.collection("questions"));
@@ -419,6 +430,8 @@ export async function mutateDeck(
           clue: deckText(body.clue, 1000, true),
           complexity: body.complexity as typeof current.complexity,
         };
+        delete edited.reviewed;
+        identifiers[index] = edited;
       }
       tx.update(cardRef, {
         identifiers,
@@ -430,8 +443,6 @@ export async function mutateDeck(
       const cardRef = ref.collection("questions").doc(documentId(body.cardId));
       const card = await tx.get(cardRef);
       if (!card.exists) throw new PracticeError("Saved card not found.", 404);
-        delete edited.reviewed;
-        identifiers[index] = edited;
       if (body.action === "removeCard") tx.delete(cardRef);
       else {
         const data = card.data()!;

@@ -36,6 +36,8 @@ export async function requireDeckEditor(
   data: Record<string, unknown>,
   verified: boolean,
 ) {
+  if (data.handoffPending)
+    throw new PracticeError("Teacher deck recovery is still running.", 409);
   if (data.curatedBy === undefined) return;
   if (data.curatedBy !== uid)
     throw new PracticeError(

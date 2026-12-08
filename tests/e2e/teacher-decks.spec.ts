@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { createHash } from "node:crypto";
 const enabled = process.env.E2E_FIREBASE === "true";
 if (enabled) {
   process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
@@ -21,7 +22,7 @@ test("teacher sharing, student study/export, revocation and school staff removal
     users = [];
   const shareIds: string[] = [];
   try {
-    for (const name of ["Teacher", "Student", "Outsider"]) {
+    for (const name of ["Teacher", "Student", "Outsider", "Admin"]) {
       const user = await auth.createUser({
         email: `teacher-deck-${crypto.randomUUID()}@example.com`,
         displayName: name,
@@ -35,10 +36,13 @@ test("teacher sharing, student study/export, revocation and school staff removal
         )
         .set({ displayName: name });
     }
-    const [teacher, student, outsider] = users;
+    const [teacher, student, outsider, admin] = users;
     await db
       .doc(`staff/${teacher.uid}`)
       .set({ role: "teacher", teamId: "team-e2e" });
+    await db
+      .doc(`staff/${admin.uid}`)
+      .set({ role: "admin", teamId: "team-e2e" });
     async function authorization(email: string) {
       const response = await request.post(
         "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key",
@@ -54,7 +58,8 @@ test("teacher sharing, student study/export, revocation and school staff removal
     }
     const teacherHeaders = await authorization(teacher.email!),
       studentHeaders = await authorization(student.email!),
-      outsiderHeaders = await authorization(outsider.email!);
+      outsiderHeaders = await authorization(outsider.email!),
+      adminHeaders = await authorization(admin.email!);
     const created = await request.post("/api/decks", {
       headers: teacherHeaders,
       data: { action: "create", name: "Teacher cells", teacherCurated: true },
@@ -276,6 +281,60 @@ test("teacher sharing, student study/export, revocation and school staff removal
         })
       ).status(),
     ).toBe(403);
+    expect(
+      (
+        await request.get("/api/decks/recover", { headers: studentHeaders })
+      ).status(),
+    ).toBe(403);
+    const recoverable = await request.get("/api/decks/recover", {
+      headers: adminHeaders,
+    });
+    expect((await recoverable.json()).decks).toContainEqual({
+      id: shared.sharedId,
+      name: "Changed teacher deck",
+    });
+    const recovered = await request.post("/api/decks/recover", {
+      headers: adminHeaders,
+      data: { recoveryId: shared.sharedId },
+    });
+    expect(recovered.status()).toBe(200);
+    const recoveredId = (await recovered.json()).deckId;
+    expect(
+      (
+        await db
+          .doc(`users/${admin.uid}/decks/${recoveredId}/questions/q`)
+          .get()
+      ).exists,
+    ).toBe(true);
+    expect(
+      (await decks(adminHeaders)).find(
+        (deck: { id: string }) => deck.id === recoveredId,
+      )?.canEdit,
+    ).toBe(true);
+    expect(
+      (await decks(studentHeaders)).some(
+        (deck: { sharedId: string }) => deck.sharedId === shared.sharedId,
+      ),
+    ).toBe(true);
+    const noteId =
+      "qb1-" +
+      createHash("sha256")
+        .update(JSON.stringify(["question", "tossup", question.id]))
+        .digest("hex");
+    const importRequest = {
+      sharedId: shared.sharedId,
+      reviews: [{ noteId, reviewedAt: Date.now() - 1000 }],
+    };
+    const upload = await request.post("/api/decks/reviews/anki", {
+      headers: studentHeaders,
+      data: importRequest,
+    });
+    expect(await upload.json()).toEqual({ imported: 1, matched: 1 });
+    const retry = await request.post("/api/decks/reviews/anki", {
+      headers: studentHeaders,
+      data: importRequest,
+    });
+    expect(await retry.json()).toEqual({ imported: 0, matched: 1 });
   } finally {
     for (const id of shareIds)
       await db.doc(`teams/team-e2e/sharedDecks/${id}`).delete();

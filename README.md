@@ -10,7 +10,7 @@ processing and retention command. Generation is disabled until explicitly config
 
 Sections 1 and 2 of `QuizBowl-model-effort-checklist.md` are implemented:
 Next.js, TypeScript, Tailwind/shadcn, Firebase accounts, private profiles,
-student registration, staff login, role permissions, automatic school membership,
+student registration, staff login, role permissions, approved school enrollment,
 password recovery and changes, email verification, and account preferences.
 Practice, student statistics, and question history are implemented as described
 below. All of Task 6 deck management, including private and team-shared decks,
@@ -481,8 +481,10 @@ Category, subcategory, difficulty, deck/card topics, and identifier complexity
 become tags. Tag values are percent-encoded to preserve spaces within one tag.
 Answers include subject metadata and tournament/packet attribution when saved.
 Basic HTML emphasis and line breaks are retained; other markup is escaped and
-HTML attributes are removed. Older saved questions use their stored plain text;
-new QBReader questions also retain formatted parts and lead-ins.
+HTML attributes are removed. Use **Restore QBReader formatting** on an older
+saved card before exporting. The site restores missing formatting when the
+current QBReader text matches the saved source. Older versions that differ from
+the current QBReader record keep their stored plain text.
 
 Task 7 AI generation is available for saved cards when Gemini is enabled. Export
 reads their stored `identifiers` arrays containing
@@ -560,8 +562,11 @@ reveals now save authenticated, server-timestamped `users/{uid}/studyReviews/{uu
 receipts through `POST /api/decks/reviews`. Repeated flips for the same card visit
 and retries reuse one receipt. A later visit is another review. Card access and
 shared visibility are checked transactionally. Failed saves show a retry control.
-Review counts start with this feature; Anki review synchronization remains task 14.
-Deck deletions are reflected in inventory, not retained as a change history.
+Students can import Anki reviews into a matching deck. Download the export script
+from **Import Anki reviews**, run it against the local Anki collection, and upload
+the resulting JSON. It contains only QuizBowl note IDs and review timestamps.
+Repeat imports deduplicate previously received reviews. The staff dashboard shows
+the imported portion of the counts. Deck deletions are reflected in inventory.
 
 Run `pnpm test:team` for calculation, permission, receipt, and CSV tests. Firebase
 emulator browser coverage is in `tests/e2e/team-dashboard.spec.ts` for desktop and
@@ -611,10 +616,11 @@ atomically. Student shared reads, copies, practice and APKG exports check live
 visibility, membership, and the creator's current school staff/membership records.
 Every teacher-deck write (including legacy history saves) checks current verified
 school staff membership and immutable creator provenance inside its transaction.
-Only that creator can edit, save/remove cards, delete, or change sharing. Losing
-staff access makes the original deck read-only, including to its former creator;
-other staff cannot edit it through another owner's ID. The API rejects forged
-ownership/provenance fields and attempts to write through a shared ID. Student
+Current verified staff creators can edit, save or remove cards, delete, or change
+sharing. If a shared deck's creator loses staff access, a verified school admin
+can use **Recover shared teacher decks**. The recovered deck becomes editable by
+that admin and retains the existing team link. Private teacher decks are outside
+school recovery. The API rejects forged ownership/provenance fields. Student
 copies are independent personal decks and retain the original source questions.
 Students study, copy, practice and export school shares via `/decks`. Shared-reader
 sessions retain original question snapshots;
@@ -662,10 +668,10 @@ access to these collections; no rules or indexes need deployment for this featur
 
 **Export calendar (.ics)** downloads published events and authorized assignment
 deadlines after checking current access again. Import the file into a calendar app.
-This is a snapshot export, with stable school/event identifiers, rather than an
-automatic subscription. Download again after updates; handling repeated imports
-depends on the calendar app. Unpublishing an event does not remove imported copies.
-Drafts, announcements, RSVP responses and member identities are excluded. Formatting
+To receive changes after setup, use **Create new subscription link** and add the
+private URL as a subscription in your calendar app. Its refresh interval
+controls when changes and cancellations appear. Revoke the link to stop future
+access. Drafts, announcements, RSVP responses and member identities are excluded. Formatting
 follows [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545), including UTC times,
 escaped text and UTF-8-safe line folding.
 
