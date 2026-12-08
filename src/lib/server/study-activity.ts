@@ -54,8 +54,9 @@ export async function loadStudyActivity(
     db.collection(`users/${uid}/decks`).get(),
     db.collection(`users/${uid}/studyReviews`).get(),
   ]);
+  const visibleDecks = decks.docs.filter((doc) => !doc.data().handoffPending);
   const cardCounts = await Promise.all(
-    decks.docs.map((doc) =>
+    visibleDecks.map((doc) =>
       doc.ref
         .collection("questions")
         .count()
@@ -63,11 +64,15 @@ export async function loadStudyActivity(
         .then((snapshot) => snapshot.data().count),
     ),
   );
-  const dates = reviews.docs
-    .map((doc) => timestampISO(doc.data().completedAt))
-    .filter(
-      (value): value is string => Boolean(value) && new Date(value!) <= now,
-    );
+  const dates: string[] = [];
+  let ankiReviews = 0;
+  for (const doc of reviews.docs) {
+    const data = doc.data();
+    const date = timestampISO(data.completedAt);
+    if (!date || new Date(date) > now) continue;
+    dates.push(date);
+    if (data.source === "anki") ankiReviews++;
+  }
   const reviewStats = buildStatistics(
     dates.map((date, i) => ({
       sessionId: String(i),
@@ -84,16 +89,17 @@ export async function loadStudyActivity(
     now,
     timeZone,
   );
-  const changes = decks.docs
+  const changes = visibleDecks
     .map((doc) => timestampISO(doc.data().updatedAt))
     .filter(
       (value): value is string => Boolean(value) && new Date(value!) <= now,
     );
   return {
-    decks: decks.size,
+    decks: visibleDecks.length,
     savedCards: cardCounts.reduce((sum, count) => sum + count, 0),
     lastDeckChange: changes.sort().at(-1) || null,
     reviews: dates.length,
+    ankiReviews,
     lastReviewAt: dates.sort().at(-1) || null,
     today: reviewStats.current.daily.questions,
     thisWeek: reviewStats.current.weekly.questions,

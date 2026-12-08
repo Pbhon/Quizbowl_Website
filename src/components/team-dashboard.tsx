@@ -694,10 +694,8 @@ function StudyTable({ students }: { students: TeamDashboardData["students"] }) {
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Deck and review activity</h2>
       <p className="text-sm text-muted-foreground">
-        Decks and saved cards are current inventory. Reviews count answer
-        reveals in this site&apos;s flashcards since tracking began; Anki
-        reviews are not synchronized. Private card contents stay out of this
-        dashboard.
+        Reviews include answer reveals on the site and Anki reviews imported by
+        students. The Anki column shows the imported portion of the total.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -709,6 +707,7 @@ function StudyTable({ students }: { students: TeamDashboardData["students"] }) {
                 "Decks",
                 "Saved cards",
                 "Reviews",
+                "From Anki",
                 "Today",
                 "This week",
                 "This month",
@@ -731,6 +730,7 @@ function StudyTable({ students }: { students: TeamDashboardData["students"] }) {
                   s.study.decks,
                   s.study.savedCards,
                   s.study.reviews,
+                  s.study.ankiReviews ?? 0,
                   s.study.today,
                   s.study.thisWeek,
                   s.study.thisMonth,

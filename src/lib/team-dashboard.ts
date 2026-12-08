@@ -157,6 +157,7 @@ export type StudyActivity = {
   savedCards: number;
   lastDeckChange: string | null;
   reviews: number;
+  ankiReviews?: number;
   lastReviewAt: string | null;
   today: number;
   thisWeek: number;

@@ -17,6 +17,8 @@ import { DeckExport } from "./deck-export";
 import { GeneratedClues } from "./generated-clues";
 import { requestClues } from "@/lib/clue-client";
 import { GenerationAllowance } from "./generation-allowance";
+import { AnkiReviewImport } from "./anki-review-import";
+import { TeacherDeckRecovery } from "./teacher-deck-recovery";
 
 export async function deckRequest(
   user: User,
@@ -237,6 +239,9 @@ export function QuestionDeckActions({
     </div>
   );
 }
+          {deck.cards.length > 0 && (
+            <AnkiReviewImport deck={deck} user={user} />
+          )}
 
 export function StudyDecks({
   teacherCurated = false,
