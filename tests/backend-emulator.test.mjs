@@ -150,13 +150,13 @@ test("account exports include nested owner records and own school progress but e
   await db
     .doc(`teams/${teamId}/assignments/work/progress/${other}`)
     .set({ secret: "other-progress" });
-  const data = await server.exportAccountData(db, uid);
-  assert.equal(data.records.length, owned.length);
+  const records = await Array.fromAsync(server.accountRecords(db, uid));
+  assert.equal(records.length, owned.length);
   assert.ok(
-    owned.every((path) => data.records.some((record) => record.path === path)),
+    owned.every((path) => records.some((record) => record.path === path)),
   );
-  assert.ok(!JSON.stringify(data).includes("other-student"));
-  assert.ok(!JSON.stringify(data).includes("other-progress"));
+  assert.ok(!JSON.stringify(records).includes("other-student"));
+  assert.ok(!JSON.stringify(records).includes("other-progress"));
 });
 
 test("real Firestore contention records one final attempt, receipt and daily summary", async () => {
