@@ -136,8 +136,8 @@ export function LoginForm() {
           Team account
         </h1>
         <p className="max-w-md leading-7 text-muted-foreground">
-          To join {teamName}, verify your email and ask your school
-          administrator to approve that address.
+          To join {teamName || "the team"}, verify your email and ask your
+          school administrator to approve that address.
         </p>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <ShieldCheck size={18} aria-hidden />

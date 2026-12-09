@@ -22,7 +22,7 @@ if (!/^ADMIN_SIGNUP_CODE=.{16,}$/m.test(env))
   set("ADMIN_SIGNUP_CODE", randomBytes(24).toString("base64url"));
 if (!/^SITE_TEAM_ID=.+$/m.test(env)) set("SITE_TEAM_ID", "quizbowl-team");
 if (!/^NEXT_PUBLIC_TEAM_NAME=.+$/m.test(env))
-  set("NEXT_PUBLIC_TEAM_NAME", "Your high school");
+  set("NEXT_PUBLIC_TEAM_NAME", "QuizBowl team");
 set("FIREBASE_ADMIN_PROJECT_ID", "quizbowl-66145");
 set("GOOGLE_APPLICATION_CREDENTIALS", credentialPath.replaceAll("\\", "/"));
 writeFileSync(".env.local", env, "utf8");

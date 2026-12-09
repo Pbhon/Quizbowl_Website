@@ -160,7 +160,7 @@ export default function ProfilePage() {
                 <span className="badge">{roleLabels[access.role]}</span>
                 <p className="text-sm leading-6 text-muted-foreground">
                   {access.teamId
-                    ? "Connected to " + teamName
+                    ? `Connected to ${teamName || "your team"}`
                     : "Verify your email and ask your school administrator to approve that address for team access."}
                 </p>
                 <div className="flex flex-wrap gap-3">

@@ -34,7 +34,7 @@ export default function RootLayout({
             <a href="https://www.qbreader.org/" className="underline">
               Questions via QBReader
             </a>
-            <span>{teamName}</span>
+            {teamName && <span>{teamName}</span>}
           </footer>
         </AuthProvider>
       </body>

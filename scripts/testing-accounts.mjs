@@ -36,7 +36,7 @@ else if (mode === "create") {
   manifest = {
     projectId,
     teamId,
-    school: process.env.NEXT_PUBLIC_TEAM_NAME || "Your high school",
+    school: process.env.NEXT_PUBLIC_TEAM_NAME || "QuizBowl team",
     createdAt: new Date().toISOString(),
     status: "pending",
     accounts: ["student", "admin"].map((role) => ({

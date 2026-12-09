@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   CalendarDays,
-  GraduationCap,
+  ConciergeBell,
   History,
   LayoutDashboard,
   Layers,
@@ -58,18 +58,19 @@ export function Navigation() {
   ];
   return (
     <header className="border-b border-rule bg-background">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-xl font-extrabold tracking-tight sm:gap-3"
-        >
-          <span className="border border-rule bg-action p-2 text-action-foreground">
-            <GraduationCap aria-hidden size={22} />
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center border border-rule bg-action text-action-foreground shadow-[2px_2px_0_var(--rule)]">
+            <ConciergeBell aria-hidden size={22} strokeWidth={2.25} />
           </span>
-          QuizBowl
-          <span className="ml-1 hidden border-l pl-4 text-sm font-normal text-muted-foreground lg:inline">
-            {teamName}
+          <span className="text-xl font-black tracking-[-0.04em]">
+            QuizBowl
           </span>
+          {teamName && (
+            <span className="ml-1 hidden border-l pl-3 text-sm text-muted-foreground lg:inline">
+              {teamName}
+            </span>
+          )}
         </Link>
         <div className="flex items-center gap-2">
           {loading ? (
@@ -134,7 +135,7 @@ export function Navigation() {
         <nav
           id="primary-navigation"
           aria-label="Main navigation"
-          className="mx-auto flex max-w-7xl flex-col gap-x-5 px-5 sm:px-8 md:flex-row md:flex-wrap"
+          className="mx-auto flex max-w-7xl flex-col gap-x-3 px-5 sm:px-8 md:flex-row md:overflow-x-auto"
         >
           {links.map(({ href, label, icon: Icon }) => (
             <Link
@@ -143,13 +144,13 @@ export function Navigation() {
               onClick={() => setOpen(false)}
               aria-current={pathname === href ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 border-b-2 border-transparent py-2.5 text-sm transition-colors hover:text-highlight",
+                "flex shrink-0 items-center gap-1.5 border-b-2 border-transparent py-2.5 text-sm whitespace-nowrap transition-colors hover:text-highlight focus-visible:-outline-offset-2 md:py-2",
                 pathname === href
                   ? "border-highlight font-bold text-highlight"
                   : "font-medium text-muted-foreground",
               )}
             >
-              <Icon size={16} aria-hidden />
+              <Icon size={15} aria-hidden />
               {label}
             </Link>
           ))}

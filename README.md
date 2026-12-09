@@ -66,7 +66,7 @@ Shared components and color tokens apply those preferences across all pages.
 ```dotenv
 ADMIN_SIGNUP_CODE=YOUR_STRONG_PRIVATE_CODE
 SITE_TEAM_ID=quizbowl-team
-NEXT_PUBLIC_TEAM_NAME=Your high school
+NEXT_PUBLIC_TEAM_NAME=QuizBowl team
 FIREBASE_ADMIN_PROJECT_ID=quizbowl-66145
 ```
 

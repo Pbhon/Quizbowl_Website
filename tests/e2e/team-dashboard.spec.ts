@@ -131,6 +131,7 @@ test("team statistics deny students, unverified and other-school staff, and hono
   }
 });
 test("full staff dashboard: totals, charts, heatmap, participation, assignments, reviews and CSV", async ({
+  isMobile,
   page,
   request,
 }, info) => {
@@ -268,6 +269,38 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
     await expect(
       page.getByRole("heading", { name: "Teacher/Admin dashboard" }),
     ).toBeVisible();
+    await expect(page.getByRole("banner")).not.toContainText(
+      /your\s+high\s+school/i,
+    );
+    await expect(page.getByRole("contentinfo")).not.toContainText(
+      /your\s+high\s+school/i,
+    );
+    const navigation = page.getByRole("navigation", {
+      name: "Main navigation",
+    });
+    const teacherDecksLink = navigation.getByRole("link", {
+      name: "Teacher decks",
+    });
+    if (isMobile) {
+      await page.getByRole("button", { name: "Open navigation" }).click();
+    }
+    await expect(teacherDecksLink).toBeVisible();
+    if (isMobile) {
+      await page.getByRole("button", { name: "Close navigation" }).click();
+      await expect(navigation).toBeHidden();
+    } else {
+      expect(
+        await navigation.evaluate((nav) => ({
+          rows: new Set(
+            Array.from(
+              nav.children,
+              (link) => link.getBoundingClientRect().top,
+            ),
+          ).size,
+          fits: nav.scrollWidth <= nav.clientWidth,
+        })),
+      ).toEqual({ rows: 1, fits: true });
+    }
     await expect(
       page.getByText("Questions attempted: 1", { exact: true }),
     ).toBeVisible();
