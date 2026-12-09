@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Layers, Timer } from "lucide-react";
-import { WorkspaceAction } from "@/components/workspace-action";
 
 const teamLinks = [
   {
@@ -21,27 +20,16 @@ export default function Home() {
   return (
     <section
       aria-labelledby="home-heading"
-      className="home-workspace grid gap-4 border border-rule p-4 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+      className="home-workspace border border-rule p-4 sm:p-6"
     >
-      <div className="self-center px-2 py-6 sm:px-6 lg:py-12">
-        <p className="badge bg-highlight-soft">Team workspace</p>
-        <h1
-          id="home-heading"
-          className="mt-5 max-w-[12ch] text-[clamp(2.75rem,6vw,4.25rem)] leading-[0.97] font-extrabold tracking-[-0.055em]"
-        >
-          Curiosity is a team sport.
-        </h1>
-        <p className="mt-5 max-w-sm leading-7 text-muted-foreground">
-          Practice tossups and bonuses, study your flashcards, and prepare for
-          the next tournament with your quizbowl team.
-        </p>
-        <WorkspaceAction />
-      </div>
+      <h1 id="home-heading" className="sr-only">
+        QuizBowl workspace
+      </h1>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Link
           href="/practice"
           aria-labelledby="home-practice-link"
-          className="home-grid grid min-h-60 grid-rows-[auto_1fr_auto] gap-5 border border-rule p-4 transition-colors hover:bg-highlight-soft sm:min-h-88 lg:min-h-104"
+          className="home-grid grid min-h-60 grid-rows-[auto_1fr_auto] gap-5 border border-rule p-4 transition-colors hover:bg-highlight-soft sm:min-h-88"
         >
           <span className="badge justify-self-start bg-background">
             Tossups &amp; bonuses

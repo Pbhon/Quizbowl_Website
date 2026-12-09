@@ -7,9 +7,14 @@ test("workspace navigation works and fits the viewport", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Curiosity",
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "QuizBowl workspace",
   );
+  const practiceTile = page.getByRole("main").getByRole("link", {
+    name: "Explore practice",
+    exact: true,
+  });
+  await expect(practiceTile).toBeVisible();
   if (isMobile) {
     await page.getByRole("button", { name: "Open navigation" }).click();
     await expect(
@@ -22,6 +27,9 @@ test("workspace navigation works and fits the viewport", async ({
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Practice");
   if (isMobile) await expect(page.getByRole("navigation")).toBeHidden();
+  await page.goto("/");
+  await practiceTile.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Practice");
   for (const route of ["decks", "teacher-decks", "calendar"]) {
     await page.goto(`/${route}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
