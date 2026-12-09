@@ -92,6 +92,9 @@ function HistoryWorkspace({ user }: { user: User }) {
         title="Question history"
         description="Your 30 most recent saved attempts. Filter your history, revisit answers, or open older attempts."
       />
+      <Button asChild variant="outline">
+        <Link href="/practice">Back to Practice</Link>
+      </Button>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <FormField id="history-subject" label="Subject">
           <select

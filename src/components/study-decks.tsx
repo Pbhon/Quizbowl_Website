@@ -245,7 +245,7 @@ export function StudyDecks({
 }: {
   teacherCurated?: boolean;
 }) {
-  const { user } = useAuth();
+  const { user, access } = useAuth();
   return (
     <AccountGuard staff={teacherCurated}>
       <div className="space-y-8">
@@ -257,6 +257,15 @@ export function StudyDecks({
               : "Collect original questions, organize topics, and study full-question flashcards."
           }
         />
+        {user?.emailVerified && access.role !== "student" && (
+          <Button asChild variant="outline">
+            {teacherCurated ? (
+              <Link href="/decks">Back to Study Decks</Link>
+            ) : (
+              <Link href="/decks/teacher">Teacher Decks</Link>
+            )}
+          </Button>
+        )}
         {user && (
           <DeckWorkspace
             key={user.uid}
@@ -314,7 +323,7 @@ function DeckWorkspace({
       )}
       <div className="flex flex-wrap gap-3">
         <Button variant="outline" asChild>
-          <Link href="/history">Save questions from history</Link>
+          <Link href="/practice/history">Save questions from history</Link>
         </Button>
         <Button variant="outline" onClick={refresh}>
           Refresh decks

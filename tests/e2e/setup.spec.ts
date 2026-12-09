@@ -21,12 +21,16 @@ test("workspace navigation works and fits the viewport", async ({
       page.getByRole("button", { name: "Close navigation" }),
     ).toHaveAttribute("aria-expanded", "true");
   }
+  await expect(
+    page.getByRole("navigation").getByRole("link", { name: "Overview" }),
+  ).toBeVisible();
   await page
     .getByRole("navigation")
     .getByRole("link", { name: "Practice", exact: true })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Practice");
   if (isMobile) await expect(page.getByRole("navigation")).toBeHidden();
+  await expect(page.locator("#primary-navigation a[href='/']")).toHaveCount(0);
   await page.goto("/");
   await practiceTile.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Practice");

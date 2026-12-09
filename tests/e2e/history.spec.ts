@@ -81,7 +81,11 @@ test("history pagination, filters, original question retries, decks, and account
       });
     await batch.commit();
     await signIn(page, alice.email!);
-    await page.goto("/history");
+    await page.goto("/practice");
+    await page
+      .getByRole("link", { name: "Question History", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/practice\/history$/);
     const cards = page.locator('[data-slot="card"]');
     await expect(cards).toHaveCount(30);
     await expect(cards.first()).toContainText("my answer 34");

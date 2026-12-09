@@ -278,13 +278,18 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
     const navigation = page.getByRole("navigation", {
       name: "Main navigation",
     });
-    const teacherDecksLink = navigation.getByRole("link", {
-      name: "Teacher decks",
-    });
     if (isMobile) {
       await page.getByRole("button", { name: "Open navigation" }).click();
     }
-    await expect(teacherDecksLink).toBeVisible();
+    await expect(navigation.getByRole("link")).toHaveText([
+      "Practice",
+      "Study Decks",
+      "Team Calendar",
+      "Team Dashboard",
+      "My Dashboard",
+      "Profile",
+      "Settings",
+    ]);
     if (isMobile) {
       await page.getByRole("button", { name: "Close navigation" }).click();
       await expect(navigation).toBeHidden();
@@ -301,6 +306,9 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
         })),
       ).toEqual({ rows: 1, fits: true });
     }
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Assignments" }),
+    ).toHaveAttribute("href", "/assignments");
     await expect(
       page.getByText("Questions attempted: 1", { exact: true }),
     ).toBeVisible();

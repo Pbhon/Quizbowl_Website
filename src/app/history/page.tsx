@@ -1,4 +1,5 @@
-import { QuestionHistory } from "@/components/question-history";
+import { redirect } from "next/navigation";
+
 export default function HistoryPage() {
-  return <QuestionHistory />;
+  redirect("/practice/history");
 }

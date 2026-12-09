@@ -100,9 +100,14 @@ function DashboardWorkspace({ user }: { user: User }) {
           title="Your dashboard"
           description="See your progress, find subjects to strengthen, and plan your next practice."
         />
-        <Button variant="outline" onClick={refresh}>
-          Refresh statistics
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href="/assignments">Assignments</Link>
+          </Button>
+          <Button variant="outline" onClick={refresh}>
+            Refresh statistics
+          </Button>
+        </div>
       </div>
       <p className="text-sm text-muted-foreground">
         Only practice saved to this account appears here. Each tossup or bonus

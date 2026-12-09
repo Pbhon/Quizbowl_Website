@@ -103,16 +103,21 @@ function Workspace({ user }: { user: User }) {
         title="Teacher/Admin dashboard"
         description="Your school's roster and student practice progress."
       />
-      <Button
-        variant="outline"
-        onClick={() => {
-          setData(null);
-          setError("");
-          setReload((n) => n + 1);
-        }}
-      >
-        Refresh team statistics
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="outline">
+          <Link href="/assignments">Assignments</Link>
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setData(null);
+            setError("");
+            setReload((n) => n + 1);
+          }}
+        >
+          Refresh team statistics
+        </Button>
+      </div>
       {error ? (
         <Notice error>{error}</Notice>
       ) : !members ? (

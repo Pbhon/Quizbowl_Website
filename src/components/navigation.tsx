@@ -6,7 +6,6 @@ import {
   BookOpen,
   CalendarDays,
   ConciergeBell,
-  History,
   LayoutDashboard,
   Layers,
   Menu,
@@ -23,10 +22,9 @@ import { cn } from "@/lib/utils";
 import { teamName } from "@/lib/team";
 
 const workspaceLinks = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/practice", label: "Practice", icon: BookOpen },
-  { href: "/decks", label: "Study decks", icon: Layers },
-  { href: "/calendar", label: "Team calendar", icon: CalendarDays },
+  { href: "/decks", label: "Study Decks", icon: Layers },
+  { href: "/calendar", label: "Team Calendar", icon: CalendarDays },
 ];
 export function Navigation() {
   const pathname = usePathname();
@@ -35,24 +33,18 @@ export function Navigation() {
   const [busy, setBusy] = useState(false);
   const { user, profile, access, loading, logout } = useAuth();
   const links = [
+    ...(pathname === "/"
+      ? [{ href: "/", label: "Overview", icon: LayoutDashboard }]
+      : []),
     ...workspaceLinks,
     ...(user
       ? [
-          { href: "/dashboard", label: "My dashboard", icon: LayoutDashboard },
-          { href: "/history", label: "Question history", icon: History },
-          { href: "/assignments", label: "Assignments", icon: BookOpen },
+          ...(access.role !== "student"
+            ? [{ href: "/team", label: "Team Dashboard", icon: Users }]
+            : []),
+          { href: "/dashboard", label: "My Dashboard", icon: LayoutDashboard },
           { href: "/profile", label: "Profile", icon: UserRound },
           { href: "/settings", label: "Settings", icon: Settings },
-          ...(access.role !== "student"
-            ? [
-                { href: "/team", label: "Team dashboard", icon: Users },
-                {
-                  href: "/teacher-decks",
-                  label: "Teacher decks",
-                  icon: Layers,
-                },
-              ]
-            : []),
         ]
       : []),
   ];
@@ -137,23 +129,26 @@ export function Navigation() {
           aria-label="Main navigation"
           className="mx-auto flex max-w-7xl flex-col gap-x-3 px-5 sm:px-8 md:flex-row md:overflow-x-auto"
         >
-          {links.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              aria-current={pathname === href ? "page" : undefined}
-              className={cn(
-                "flex shrink-0 items-center gap-1.5 border-b-2 border-transparent py-2.5 text-sm whitespace-nowrap transition-colors hover:text-highlight focus-visible:-outline-offset-2 md:py-2",
-                pathname === href
-                  ? "border-highlight font-bold text-highlight"
-                  : "font-medium text-muted-foreground",
-              )}
-            >
-              <Icon size={15} aria-hidden />
-              {label}
-            </Link>
-          ))}
+          {links.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 border-b-2 border-transparent py-2.5 text-sm whitespace-nowrap transition-colors hover:text-highlight focus-visible:-outline-offset-2 md:py-2",
+                  active
+                    ? "border-highlight font-bold text-highlight"
+                    : "font-medium text-muted-foreground",
+                )}
+              >
+                <Icon size={15} aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </header>

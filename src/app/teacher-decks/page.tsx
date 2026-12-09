@@ -1,4 +1,5 @@
-import { StudyDecks } from "@/components/study-decks";
+import { redirect } from "next/navigation";
+
 export default function TeacherDecksPage() {
-  return <StudyDecks teacherCurated />;
+  redirect("/decks/teacher");
 }

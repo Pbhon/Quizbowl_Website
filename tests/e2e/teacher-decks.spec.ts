@@ -92,7 +92,11 @@ test("teacher sharing, student study/export, revocation and school staff removal
     await expect(
       page.getByText("You’re signed in", { exact: true }),
     ).toBeVisible();
-    await page.goto("/teacher-decks");
+    await page.goto("/decks");
+    await page
+      .getByRole("link", { name: "Teacher Decks", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/decks\/teacher$/);
     await page.locator("summary").filter({ hasText: "Teacher cells" }).click();
     await page
       .getByRole("button", { name: "Share with students", exact: true })
