@@ -1,112 +1,89 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  CalendarDays,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Layers, Timer } from "lucide-react";
 import { WorkspaceAction } from "@/components/workspace-action";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
-const areas = [
-  {
-    href: "/practice",
-    title: "Practice with purpose",
-    description:
-      "Practice real tossups and bonuses, check your answers, and track your progress.",
-    icon: BookOpen,
-    label: "Explore practice",
-  },
+const teamLinks = [
   {
     href: "/decks",
-    title: "Build your knowledge",
-    description:
-      "Keep your study materials in one place. Custom decks are coming in a later phase.",
+    title: "Study decks",
+    description: "Build and review flashcard decks.",
     icon: Layers,
-    label: "Explore study decks",
   },
   {
     href: "/calendar",
-    title: "Stay in the loop",
-    description:
-      "A home for team practices and tournaments. Shared events will appear here once enabled.",
+    title: "Team calendar",
+    description: "See practices and tournaments.",
     icon: CalendarDays,
-    label: "View team calendar",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="space-y-10">
-      <section className="grid overflow-hidden rounded-2xl border bg-card md:grid-cols-[1.5fr_1fr]">
-        <div className="p-7 sm:p-12">
-          <p className="eyebrow mb-5">Your next clue starts here</p>
-          <h1 className="max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            Curiosity becomes
-            <br />
-            your competitive edge.
-          </h1>
-          <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground">
-            A shared home for your quizbowl team. Make room for focused
-            practice, thoughtful study, and everything you learn along the way.
-          </p>
-          <WorkspaceAction />
-        </div>
-        <div className="flex flex-col justify-center gap-6 border-t bg-highlight-soft p-8 sm:p-12 md:border-t-0 md:border-l">
-          <Sparkles size={36} className="text-highlight" aria-hidden />
-          <p className="text-2xl font-medium leading-relaxed tracking-tight">
-            Great answers begin
-            <br />
-            with good questions.
-          </p>
-          <p className="text-sm leading-6 text-muted-foreground">
-            Your account and team access are ready. Connect with your team, set
-            up your profile, and prepare for what comes next.
-          </p>
-        </div>
-      </section>
-      <section aria-labelledby="workspace-heading">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-          <h2
-            id="workspace-heading"
-            className="text-2xl font-semibold tracking-tight"
-          >
-            Your workspace
-          </h2>
-          <span className="text-sm text-muted-foreground">
-            A place for every part of preparation
+    <section
+      aria-labelledby="home-heading"
+      className="home-workspace grid gap-4 border border-rule p-4 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+    >
+      <div className="self-center px-2 py-6 sm:px-6 lg:py-12">
+        <p className="badge bg-highlight-soft">Team workspace</p>
+        <h1
+          id="home-heading"
+          className="mt-5 max-w-[12ch] text-[clamp(2.75rem,6vw,4.25rem)] leading-[0.97] font-extrabold tracking-[-0.055em]"
+        >
+          Curiosity is a team sport.
+        </h1>
+        <p className="mt-5 max-w-sm leading-7 text-muted-foreground">
+          Practice tossups and bonuses, study your flashcards, and prepare for
+          the next tournament with your quizbowl team.
+        </p>
+        <WorkspaceAction />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <Link
+          href="/practice"
+          aria-labelledby="home-practice-link"
+          className="home-grid grid min-h-60 grid-rows-[auto_1fr_auto] gap-5 border border-rule p-4 transition-colors hover:bg-highlight-soft sm:min-h-88 lg:min-h-104"
+        >
+          <span className="badge justify-self-start bg-background">
+            Tossups &amp; bonuses
           </span>
-        </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {areas.map(({ href, title, description, icon: Icon, label }) => (
-            <Card key={href}>
-              <CardHeader>
-                <Icon className="mb-3 text-primary" size={25} aria-hidden />
-                <CardTitle>{title}</CardTitle>
-                <CardDescription className="leading-6">
+          <span className="flex flex-col items-center justify-center gap-3">
+            <span className="grid size-18 place-items-center border border-rule bg-background">
+              <Timer size={38} strokeWidth={1.6} aria-hidden />
+            </span>
+            <span className="text-3xl font-extrabold tracking-tight">
+              Practice
+            </span>
+          </span>
+          <span className="flex items-center justify-between gap-3 border-t border-rule pt-3 text-sm font-semibold">
+            <span id="home-practice-link">Explore practice</span>
+            <ArrowRight size={17} aria-hidden />
+          </span>
+        </Link>
+        <div className="grid gap-3">
+          {teamLinks.map(({ href, title, description, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex flex-col gap-3 border border-rule px-4 py-4 transition-colors hover:bg-highlight-soft sm:p-5"
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="grid size-9 place-items-center border border-rule bg-background">
+                  <Icon size={18} aria-hidden />
+                </span>
+                <ArrowRight size={17} aria-hidden />
+              </span>
+              <span className="mt-auto">
+                <span className="block text-xl leading-tight font-bold tracking-tight">
+                  {title}
+                </span>
+                <span className="mt-1 block text-sm leading-5 text-muted-foreground">
                   {description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Link
-                  href={href}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-                >
-                  {label}
-                  <ArrowRight size={16} aria-hidden />
-                </Link>
-              </CardContent>
-            </Card>
+                </span>
+              </span>
+            </Link>
           ))}
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

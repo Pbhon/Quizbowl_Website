@@ -133,10 +133,7 @@ export function GeneratedClues({
           (clue) => complexity === "all" || clue.complexity === complexity,
         )
         .map((clue, index) => (
-          <article
-            key={clue.id || index}
-            className="space-y-2 rounded-lg border p-3"
-          >
+          <article key={clue.id || index} className="space-y-2 border p-3">
             <p className="whitespace-pre-wrap break-words">{clue.clue}</p>
             <span className="badge">{complexityLabels[clue.complexity]}</span>
             <details>

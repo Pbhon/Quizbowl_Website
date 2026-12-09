@@ -57,13 +57,13 @@ export function Navigation() {
       : []),
   ];
   return (
-    <header className="border-b bg-card">
+    <header className="border-b border-rule bg-background">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:gap-3"
+          className="flex items-center gap-2 text-xl font-extrabold tracking-tight sm:gap-3"
         >
-          <span className="rounded-xl bg-primary p-2 text-primary-foreground">
+          <span className="border border-rule bg-action p-2 text-action-foreground">
             <GraduationCap aria-hidden size={22} />
           </span>
           QuizBowl
@@ -110,7 +110,7 @@ export function Navigation() {
             </Button>
           )}
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             className="md:hidden"
             aria-label={open ? "Close navigation" : "Open navigation"}
@@ -130,32 +130,31 @@ export function Navigation() {
           Sign out failed. Please try again.
         </p>
       )}
-      <nav
-        id="primary-navigation"
-        aria-label="Main navigation"
-        className={cn(
-          "mx-auto max-w-7xl gap-1 px-5 pb-3 sm:px-8 md:flex md:flex-wrap",
-          open ? "flex flex-col" : "hidden",
-        )}
-      >
-        {links.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            onClick={() => setOpen(false)}
-            aria-current={pathname === href ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted",
-              pathname === href
-                ? "bg-accent text-primary"
-                : "text-muted-foreground",
-            )}
-          >
-            <Icon size={16} aria-hidden />
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <div className={cn("border-t md:block", !open && "hidden")}>
+        <nav
+          id="primary-navigation"
+          aria-label="Main navigation"
+          className="mx-auto flex max-w-7xl flex-col gap-x-5 px-5 sm:px-8 md:flex-row md:flex-wrap"
+        >
+          {links.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              aria-current={pathname === href ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-2 border-b-2 border-transparent py-2.5 text-sm transition-colors hover:text-highlight",
+                pathname === href
+                  ? "border-highlight font-bold text-highlight"
+                  : "font-medium text-muted-foreground",
+              )}
+            >
+              <Icon size={16} aria-hidden />
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 }

@@ -675,7 +675,7 @@ function PracticeWorkspace({
                 </Button>
               )}
               {outcome && (
-                <div className="space-y-4 rounded-lg border bg-accent p-4">
+                <div className="space-y-4 border-t border-rule pt-4">
                   <p role="status" className="font-semibold">
                     {outcome === "correct"
                       ? "Correct"
@@ -729,7 +729,7 @@ function PracticeWorkspace({
                   `${correct + incorrect ? Math.round((correct / (correct + incorrect)) * 100) : 0}%`,
                 ],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-lg bg-muted p-4">
+                <div key={label} className="border-t border-rule pt-3">
                   <p className="text-2xl font-semibold">{value}</p>
                   <p className="text-sm text-muted-foreground">{label}</p>
                 </div>
@@ -741,7 +741,7 @@ function PracticeWorkspace({
             </p>
             <div className="space-y-3">
               {questions.map((q, i) => (
-                <details key={q.id} className="rounded-lg border p-4">
+                <details key={q.id} className="border p-4">
                   <summary className="cursor-pointer">
                     Question {i + 1} · {q.category} ·{" "}
                     {

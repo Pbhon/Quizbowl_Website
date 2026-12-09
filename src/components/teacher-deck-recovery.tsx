@@ -52,7 +52,7 @@ export function TeacherDeckRecovery({
     }
   }
   return (
-    <details className="rounded-lg border p-4">
+    <details className="border p-4">
       <summary className="cursor-pointer font-medium">
         Recover shared teacher decks
       </summary>

@@ -84,7 +84,7 @@ export function AnkiReviewImport({
     }
   }
   return (
-    <details className="rounded-lg border p-4">
+    <details className="border p-4">
       <summary className="cursor-pointer font-medium">
         Import Anki reviews
       </summary>

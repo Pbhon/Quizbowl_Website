@@ -17,7 +17,7 @@ import type {
   HistoryPage,
 } from "@/lib/history";
 
-const selectClass = "h-10 w-full rounded-lg border bg-background px-3 text-sm";
+const selectClass = "h-10 w-full border bg-background px-3 text-sm";
 async function accountRequest(
   user: User,
   url: string,

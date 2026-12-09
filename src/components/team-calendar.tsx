@@ -267,7 +267,7 @@ function MonthView({ events }: { events: CalendarEvent[] }) {
   return (
     <section
       aria-label="Monthly calendar"
-      className="space-y-3 rounded-xl border bg-card p-3 sm:p-5"
+      className="space-y-3 border border-rule p-3 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
@@ -312,7 +312,7 @@ function MonthView({ events }: { events: CalendarEvent[] }) {
           return (
             <div
               key={index}
-              className="min-h-20 min-w-0 rounded border p-1 text-xs sm:p-2"
+              className="min-h-20 min-w-0 border p-1 text-xs sm:p-2"
             >
               <time
                 dateTime={`${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`}
@@ -324,7 +324,7 @@ function MonthView({ events }: { events: CalendarEvent[] }) {
                   key={event.id}
                   href={`#calendar-${event.id}`}
                   title={event.title}
-                  className="mt-1 block truncate rounded bg-accent p-1 text-primary"
+                  className="mt-1 block truncate bg-accent p-1 text-primary"
                 >
                   {event.title}
                 </a>

@@ -177,7 +177,7 @@ function Workspace({ user }: { user: User }) {
               </p>
               <div className="grid gap-4 sm:grid-cols-3">
                 {(["daily", "weekly", "monthly"] as const).map((period, i) => (
-                  <div className="rounded-xl border p-4" key={period}>
+                  <div className="border p-4" key={period}>
                     <h3>{["Today", "This week", "This month"][i]}</h3>
                     <p>
                       {statistics.current[period].questions} questions ·{" "}
@@ -261,7 +261,7 @@ function PerformanceTable({
   rows: Breakdown[];
 }) {
   return (
-    <section className="min-w-0 rounded-xl border bg-card p-4">
+    <section className="min-w-0 border border-rule p-4">
       <h3 className="mb-3 font-semibold">{title}</h3>
       {!rows.length ? (
         <p>No completed practice yet.</p>
@@ -357,7 +357,7 @@ function Trend({ rows }: { rows: Breakdown[] }) {
   const active =
     rows.find((row) => row.label === selected) || rows[rows.length - 1];
   return (
-    <div className="space-y-3 rounded-xl border bg-card p-4">
+    <div className="space-y-3 border border-rule p-4">
       <label>
         Chart metric
         <select
@@ -383,10 +383,10 @@ function Trend({ rows }: { rows: Breakdown[] }) {
             aria-label={`${row.label}: ${row.questions} questions, ${percent(row.accuracy)} accuracy`}
             title={`${row.label}: ${metric === "accuracy" ? percent(row.accuracy) : row.questions}`}
             onClick={() => setSelected(row.label)}
-            className="flex h-full min-w-0 flex-1 items-end rounded-sm bg-accent focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex h-full min-w-0 flex-1 items-end bg-accent focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span
-              className="w-full rounded-sm bg-primary"
+              className="w-full bg-primary"
               style={{
                 height: `${Math.max(2, ((row[metric] || 0) / max) * 100)}%`,
               }}
@@ -405,7 +405,7 @@ function Trend({ rows }: { rows: Breakdown[] }) {
 function Heatmap({ cells }: { cells: HeatmapCell[] }) {
   const categories = [...new Set(cells.map((cell) => cell.category))];
   return (
-    <section className="min-w-0 rounded-xl border bg-card p-4">
+    <section className="min-w-0 border border-rule p-4">
       <h3 className="mb-3 font-semibold">Subject by difficulty heatmap</h3>
       <p className="mb-3 text-sm">
         Darker cells mean higher accuracy. Each cell shows accuracy and answered
@@ -471,7 +471,7 @@ function Heatmap({ cells }: { cells: HeatmapCell[] }) {
 
 function WeakTopics({ rows }: { rows: Breakdown[] }) {
   return (
-    <section className="rounded-xl border bg-card p-4">
+    <section className="border bg-card p-4">
       <h3 className="mb-2 font-semibold">Areas for improvement</h3>
       <p className="text-sm text-muted-foreground">
         Lowest subcategory accuracies below 70%, with at least three scored

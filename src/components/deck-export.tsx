@@ -76,7 +76,7 @@ export function DeckExport({ deck, user }: { deck: StudyDeck; user: User }) {
     }
   }
   return (
-    <details className="rounded-lg border p-4">
+    <details className="border p-4">
       <summary className="cursor-pointer font-medium">Export to Anki</summary>
       <div className="mt-4 space-y-4">
         <div className="grid gap-3 sm:grid-cols-3">

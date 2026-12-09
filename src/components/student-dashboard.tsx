@@ -164,7 +164,7 @@ function DashboardWorkspace({ user }: { user: User }) {
             <label className="text-sm">
               Time period
               <select
-                className="ml-2 rounded border bg-background p-2"
+                className="ml-2 border border-input bg-background p-2"
                 value={period}
                 onChange={(e) => {
                   setPeriod(e.target.value as typeof period);
@@ -181,7 +181,7 @@ function DashboardWorkspace({ user }: { user: User }) {
             <label className="text-sm">
               Chart metric
               <select
-                className="ml-2 rounded border bg-background p-2"
+                className="ml-2 border border-input bg-background p-2"
                 value={metric}
                 onChange={(e) => setMetric(e.target.value as typeof metric)}
               >
@@ -209,14 +209,14 @@ function DashboardWorkspace({ user }: { user: User }) {
               return (
                 <button
                   key={row.label}
-                  className={`group flex h-full min-w-0 flex-1 items-end rounded-t focus-visible:outline-2 focus-visible:outline-primary ${row.label === active.label ? "bg-accent" : "hover:bg-muted"}`}
+                  className={`group flex h-full min-w-0 flex-1 items-end focus-visible:outline-2 focus-visible:outline-primary ${row.label === active.label ? "bg-accent" : "hover:bg-muted"}`}
                   aria-label={`${row.label}: ${row.questions} questions, ${row.attempted} responses, ${accuracy(row.accuracy)} accuracy`}
                   aria-pressed={row.label === active.label}
                   title={`${row.label}: ${metric === "accuracy" ? accuracy(row.accuracy) : row[metric]}`}
                   onClick={() => setSelected(row.label)}
                 >
                   <span
-                    className="w-full rounded-t bg-primary"
+                    className="w-full bg-primary"
                     style={{
                       height: `${Math.max(2, (value / maximum) * 100)}%`,
                       opacity: value ? 1 : 0.2,

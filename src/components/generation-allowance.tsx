@@ -14,7 +14,7 @@ export function GenerationAllowance({ user }: { user: User }) {
   );
   return (
     <div
-      className="space-y-1 rounded-lg border bg-muted/40 p-3 text-sm"
+      className="space-y-1 border-l-2 border-rule pl-3 text-sm"
       aria-label="Daily AI usage"
     >
       <p role="status" aria-live="polite">

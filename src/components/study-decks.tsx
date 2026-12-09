@@ -177,7 +177,7 @@ export function QuestionDeckActions({
       </div>
       {open && (
         <form
-          className="max-w-lg space-y-3 rounded-lg border p-4"
+          className="max-w-lg space-y-3 border p-4"
           onSubmit={(event) => {
             event.preventDefault();
             void save(false);
@@ -624,7 +624,7 @@ function DeckPanel({
   return (
     <Card className="gap-0 py-0">
       <details className="group/deck">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-6 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
           <h2 className="min-w-0 text-lg font-semibold break-words">
             {deck.name}
           </h2>
@@ -702,7 +702,7 @@ function DeckPanel({
             <AnkiReviewImport deck={deck} user={user} />
           )}
           {deleting && (
-            <div className="space-y-2 rounded-lg border p-3">
+            <div className="space-y-2 border p-3">
               <p>
                 Delete “{deck.name}” and all its saved cards? This cannot be
                 undone.
@@ -805,7 +805,7 @@ function DeckEditor({
     }
   }
   return (
-    <form onSubmit={save} className="space-y-3 rounded-lg border p-4">
+    <form onSubmit={save} className="space-y-3 border p-4">
       <fieldset disabled={busy} className="space-y-3">
         {deck.id !== "starred" && (
           <VisibilityField
@@ -958,7 +958,7 @@ function Flashcards({
   return (
     <section
       aria-label="Full-question flashcards"
-      className="space-y-4 rounded-lg border bg-accent p-4"
+      className="space-y-4 border border-rule p-4"
     >
       <p className="text-sm">
         Card {index + 1} of {cards.length} · {flipped ? "Answer" : "Question"}
@@ -1075,7 +1075,7 @@ function SavedCardPanel({
     }
   }
   return (
-    <details className="rounded-lg border p-4">
+    <details className="border p-4">
       <summary className="cursor-pointer text-sm font-medium break-words">
         {card.question.subcategory || card.question.category || "General"} ·
         Difficulty {card.question.difficulty}
@@ -1208,7 +1208,7 @@ function CardEditor({
     }
   }
   return (
-    <form onSubmit={save} className="space-y-3 rounded-lg border p-4">
+    <form onSubmit={save} className="space-y-3 border p-4">
       <p className="text-sm">
         Your edits affect this deck’s flashcards. The original question and
         official answers stay saved.

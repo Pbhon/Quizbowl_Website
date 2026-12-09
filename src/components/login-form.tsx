@@ -9,7 +9,7 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
 } from "firebase/auth";
-import { GraduationCap, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useAuth } from "./auth-provider";
 import { getFirebase } from "@/lib/firebase/client";
 import { ensureProfile, saveProfile } from "@/lib/firebase/profiles";
@@ -132,14 +132,8 @@ export function LoginForm() {
   return (
     <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start">
       <div className="space-y-5 py-3 lg:py-10">
-        <span className="inline-flex rounded-2xl bg-accent p-3 text-primary">
-          <GraduationCap size={30} aria-hidden />
-        </span>
-        <p className="eyebrow">Learn together. Go further.</p>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {user && access.teamId
-            ? "Your workspace is ready."
-            : "A little curiosity goes a long way."}
+        <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+          Team account
         </h1>
         <p className="max-w-md leading-7 text-muted-foreground">
           To join {teamName}, verify your email and ask your school
@@ -162,9 +156,7 @@ export function LoginForm() {
                     ? "Reset your password"
                     : "Welcome back"}
             </CardTitle>
-            <CardDescription>
-              {user ? user.email : "Your school workspace starts here."}
-            </CardDescription>
+            {user && <CardDescription>{user.email}</CardDescription>}
           </CardHeader>
           <CardContent className="space-y-5">
             {!configured && (
@@ -201,12 +193,12 @@ export function LoginForm() {
             ) : (
               <>
                 <div
-                  className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+                  className="grid grid-cols-2 gap-2 border-b pb-3"
                   role="group"
                   aria-label="Account type"
                 >
                   <Button
-                    variant={!staff ? "outline" : "ghost"}
+                    variant={!staff ? "secondary" : "outline"}
                     disabled={busy}
                     aria-pressed={!staff}
                     onClick={() => {
@@ -217,7 +209,7 @@ export function LoginForm() {
                     Student
                   </Button>
                   <Button
-                    variant={staff ? "outline" : "ghost"}
+                    variant={staff ? "secondary" : "outline"}
                     disabled={busy}
                     aria-pressed={staff}
                     onClick={() => {

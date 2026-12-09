@@ -17,7 +17,7 @@ export function TeamAnnouncements({
 }) {
   const [editing, setEditing] = useState<Announcement | null>(null);
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-5">
+    <section className="space-y-4 border border-rule p-5">
       <h2 className="text-lg font-semibold">Team announcements</h2>
       {data.isAdmin && (
         <AnnouncementForm

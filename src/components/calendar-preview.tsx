@@ -30,7 +30,7 @@ export function CalendarPreview({
     .filter((event) => event.published && Date.parse(event.startsAt) >= now)
     .slice(0, 5);
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-5">
+    <section className="space-y-3 border border-rule p-5">
       <h2 className="text-lg font-semibold">
         {announcementsOnly
           ? "Team announcements"
