@@ -34,6 +34,7 @@ export type Upcoming = {
   date: string;
   kind: "assignment" | "competition" | "practice" | "event";
 };
+export const dailyPracticePageDays = 30;
 const empty = (): Performance => ({
   questions: 0,
   attempted: 0,
@@ -47,6 +48,28 @@ function add(stats: Performance, outcome: Outcome) {
   stats[outcome]++;
   const answered = stats.correct + stats.incorrect;
   stats.accuracy = answered ? (stats.correct / answered) * 100 : null;
+}
+function count(
+  stats: Performance,
+  outcome: Outcome,
+  questionKey: string,
+  questionSets: WeakMap<Performance, Set<string>>,
+) {
+  add(stats, outcome);
+  if (!questionSets.has(stats)) questionSets.set(stats, new Set());
+  const keys = questionSets.get(stats)!;
+  keys.add(questionKey);
+  stats.questions = keys.size;
+}
+
+function completedDate(attempt: StatisticAttempt, now: Date) {
+  if (
+    !["correct", "incorrect", "skipped"].includes(attempt.outcome) ||
+    !attempt.completedAt
+  )
+    return null;
+  const date = new Date(attempt.completedAt);
+  return Number.isFinite(date.getTime()) && date <= now ? date : null;
 }
 export function dateKey(date: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -65,6 +88,35 @@ function periodKey(day: string, period: "daily" | "weekly" | "monthly") {
   date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
   return date.toISOString().slice(0, 10);
 }
+export function dailyPracticePage(
+  attempts: StatisticAttempt[],
+  before: string,
+  timeZone: string,
+  now = new Date(),
+) {
+  const rows = new Map<string, Breakdown>();
+  const day = new Date(`${before}T12:00:00Z`);
+  for (let i = 0; i < dailyPracticePageDays; i++) {
+    day.setUTCDate(day.getUTCDate() - 1);
+    const label = day.toISOString().slice(0, 10);
+    rows.set(label, { ...empty(), label });
+  }
+  const questionSets = new WeakMap<Performance, Set<string>>();
+  for (const attempt of attempts) {
+    const date = completedDate(attempt, now);
+    if (!date) continue;
+    const row = rows.get(dateKey(date, timeZone));
+    if (row)
+      count(
+        row,
+        attempt.outcome as Outcome,
+        `${attempt.sessionId}:${attempt.questionIndex}`,
+        questionSets,
+      );
+  }
+  return [...rows.values()];
+}
+
 export function buildStatistics(
   attempts: StatisticAttempt[],
   now = new Date(),
@@ -82,16 +134,14 @@ export function buildStatistics(
   };
   const today = dateKey(now, timeZone);
   const questionSets = new WeakMap<Performance, Set<string>>();
-  function count(stats: Performance, outcome: Outcome, questionKey: string) {
-    add(stats, outcome);
-    if (!questionSets.has(stats)) questionSets.set(stats, new Set());
-    const keys = questionSets.get(stats)!;
-    keys.add(questionKey);
-    stats.questions = keys.size;
-  }
+  let firstPracticeDay: string | null = null;
   for (const period of ["daily", "weekly", "monthly"] as const) {
     const date = new Date(`${today}T12:00:00Z`);
-    for (let i = 0; i < (period === "daily" ? 30 : 12); i++) {
+    for (
+      let i = 0;
+      i < (period === "daily" ? dailyPracticePageDays : 12);
+      i++
+    ) {
       const cursor = new Date(date);
       if (period === "monthly") {
         cursor.setUTCDate(1);
@@ -114,19 +164,14 @@ export function buildStatistics(
   ) {
     if (!map.has(key))
       map.set(key, { ...empty(), label, ...(category ? { category } : {}) });
-    count(map.get(key)!, outcome, questionKey);
+    count(map.get(key)!, outcome, questionKey, questionSets);
   }
   for (const attempt of attempts) {
-    if (
-      !["correct", "incorrect", "skipped"].includes(attempt.outcome) ||
-      !attempt.completedAt
-    )
-      continue;
-    const date = new Date(attempt.completedAt);
-    if (!Number.isFinite(date.getTime()) || date > now) continue;
+    const date = completedDate(attempt, now);
+    if (!date) continue;
     const outcome = attempt.outcome as Outcome;
     const questionKey = `${attempt.sessionId}:${attempt.questionIndex}`;
-    count(total, outcome, questionKey);
+    count(total, outcome, questionKey, questionSets);
     questions.add(questionKey);
     const category = attempt.question.category || "Uncategorized";
     const subcategory = attempt.question.subcategory || "Unspecified";
@@ -147,10 +192,11 @@ export function buildStatistics(
       questionKey,
     );
     const day = dateKey(date, timeZone);
+    if (!firstPracticeDay || day < firstPracticeDay) firstPracticeDay = day;
     for (const period of ["daily", "weekly", "monthly"] as const) {
       const key = periodKey(day, period);
       if (activity[period].has(key))
-        count(activity[period].get(key)!, outcome, questionKey);
+        count(activity[period].get(key)!, outcome, questionKey, questionSets);
     }
   }
   const sorted = (map: Map<string, Breakdown>) =>
@@ -175,6 +221,7 @@ export function buildStatistics(
       (a, b) => Number(a.label) - Number(b.label),
     ),
     recommendations,
+    firstPracticeDay,
     activity: {
       daily: sorted(activity.daily),
       weekly: sorted(activity.weekly),

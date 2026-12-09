@@ -53,6 +53,7 @@ test("team dashboard and review routes require authentication and no-store", asy
   for (const path of [
     "/api/team/dashboard",
     "/api/team/dashboard?format=csv&student=other",
+    "/api/team/dashboard?dailyBefore=2026-06-01",
   ]) {
     const response = await request.get(path);
     expect(response.status()).toBe(401);
@@ -109,6 +110,13 @@ test("team statistics deny students, unverified and other-school staff, and hono
             )
           ).status(),
         ).toBe(404);
+        expect(
+          (
+            await request.get("/api/team/dashboard?dailyBefore=2026-02-30", {
+              headers,
+            })
+          ).status(),
+        ).toBe(400);
         await db.doc(`staff/${user.uid}`).delete();
         expect(
           (await request.get("/api/team/dashboard", { headers })).status(),
@@ -263,6 +271,10 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
     await expect(
       page.getByText("Questions attempted: 1", { exact: true }),
     ).toBeVisible();
+    const dailyRows = page
+      .getByRole("table", { name: "Daily practice", exact: true })
+      .locator("tbody tr");
+    await expect(dailyRows).toHaveCount(7);
     await expect(page.getByText("Correct: 1", { exact: true })).toBeVisible();
     await expect(page.getByText("Incorrect: 2", { exact: true })).toBeVisible();
     await expect(page.getByText("Private Outsider")).toHaveCount(0);
@@ -363,6 +375,43 @@ test("full staff dashboard: totals, charts, heatmap, participation, assignments,
     await expect(
       page.getByText("Questions attempted: 1", { exact: true }),
     ).toBeVisible();
+    for (const daysAgo of [40, 75]) {
+      const completedAt = await page.evaluate((days) => {
+        const day = new Date();
+        day.setDate(day.getDate() - days);
+        day.setHours(12, 0, 0, 0);
+        return day.getTime();
+      }, daysAgo);
+      await db.doc(`users/${alice.uid}/attempts/older-${daysAgo}`).set({
+        sessionId: `older-${daysAgo}`,
+        questionIndex: 0,
+        part: 0,
+        outcome: "correct",
+        question,
+        completedAt: Timestamp.fromMillis(completedAt),
+      });
+    }
+    await page.getByRole("button", { name: "Refresh team statistics" }).click();
+    await page.getByLabel("Statistics for").selectOption(alice.uid);
+    await expect(dailyRows).toHaveCount(7);
+    await page.getByRole("button", { name: "Show last 30 days" }).click();
+    await expect(dailyRows).toHaveCount(30);
+    const loadPrevious = page.getByRole("button", {
+      name: "Load previous 30 days",
+    });
+    await loadPrevious.click();
+    await expect(dailyRows).toHaveCount(60);
+    await expect(dailyRows.nth(40).getByRole("cell").first()).toHaveText("1");
+    await loadPrevious.click();
+    await expect(dailyRows).toHaveCount(90);
+    await expect(dailyRows.nth(75).getByRole("cell").first()).toHaveText("1");
+    await expect(loadPrevious).toHaveCount(0);
+    await page.getByRole("button", { name: "Show last 7 days" }).click();
+    await expect(dailyRows).toHaveCount(7);
+    await page.getByLabel("Statistics for").selectOption(bob.uid);
+    await page.getByRole("button", { name: "Show last 30 days" }).click();
+    await expect(dailyRows).toHaveCount(30);
+    await expect(loadPrevious).toHaveCount(0);
     await signOut(page);
     await signIn(page, bob.email!);
     await page.goto("/team");

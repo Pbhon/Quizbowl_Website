@@ -5,9 +5,11 @@ import {
 import { getFirebaseAdmin } from "@/lib/firebase/admin";
 import {
   loadTeamDashboard,
+  loadTeamDailyPractice,
   requireTeamStaff,
 } from "@/lib/server/team-dashboard";
 import { teamStatisticsCSV } from "@/lib/team-dashboard";
+import { dateKey } from "@/lib/statistics";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   const headers = {
@@ -22,15 +24,38 @@ export async function GET(request: Request) {
       account.uid,
       user.emailVerified,
     );
-    const timeZone = new URL(request.url).searchParams.get("timeZone") || "UTC";
+    const params = new URL(request.url).searchParams;
+    const timeZone = params.get("timeZone") || "UTC";
     try {
       new Intl.DateTimeFormat("en-US", { timeZone });
     } catch {
       throw new PracticeError("Invalid time zone.", 400);
     }
+    const before = params.get("dailyBefore");
+    if (before !== null) {
+      const now = new Date();
+      const date = new Date(`${before}T12:00:00Z`);
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(before) ||
+        !Number.isFinite(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== before ||
+        before < "0001-02-01" ||
+        before > dateKey(now, timeZone)
+      )
+        throw new PracticeError("Invalid daily practice date.", 400);
+      const rows = await loadTeamDailyPractice(
+        account.db,
+        teamId,
+        timeZone,
+        before,
+        params.get("student"),
+        now,
+      );
+      await requireTeamStaff(account.db, account.uid, user.emailVerified);
+      return Response.json({ rows }, { headers });
+    }
     const data = await loadTeamDashboard(account.db, teamId, timeZone);
     await requireTeamStaff(account.db, account.uid, user.emailVerified);
-    const params = new URL(request.url).searchParams;
     if (params.get("format") === "csv") {
       const studentUid = params.get("student") || undefined;
       if (studentUid && !data.students.some((s) => s.uid === studentUid))

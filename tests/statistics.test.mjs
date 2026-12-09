@@ -103,6 +103,35 @@ test("daily, Monday-week, and month boundaries follow the student's timezone inc
   assert.equal(dst.current.daily.attempted, 2);
   assert.equal(dst.current.daily.questions, 1);
 });
+test("older daily pages use consecutive local dates without repeating the cursor", () => {
+  const attempts = [
+    attempt({ completedAt: "2026-11-01T05:30:00Z" }),
+    attempt({ part: 1, completedAt: "2026-11-01T06:30:00Z" }),
+    attempt({ completedAt: "2026-11-02T05:00:00Z" }),
+    attempt({ completedAt: "2026-10-03T03:59:00Z" }),
+  ];
+  const zone = "America/New_York";
+  const asOf = new Date("2026-11-10T12:00:00Z");
+  const page = statistics.dailyPracticePage(attempts, "2026-11-02", zone, asOf);
+  assert.equal(page.length, 30);
+  assert.equal(page[0].label, "2026-11-01");
+  assert.equal(page[0].questions, 1);
+  assert.equal(page[0].attempted, 2);
+  assert.equal(page.at(-1).label, "2026-10-03");
+  assert.equal(page.filter((row) => row.attempted).length, 1);
+  const next = statistics.dailyPracticePage(
+    attempts,
+    page.at(-1).label,
+    zone,
+    asOf,
+  );
+  assert.equal(next[0].label, "2026-10-02");
+  assert.equal(next[0].attempted, 1);
+  assert.equal(
+    statistics.buildStatistics(attempts, asOf, zone).firstPracticeDay,
+    next[0].label,
+  );
+});
 test("recommendations require evidence, exclude skips, and separate same-named subcategories", () => {
   const rows = [0, 1, 2].map((questionIndex) =>
     attempt({ questionIndex, outcome: "incorrect" }),

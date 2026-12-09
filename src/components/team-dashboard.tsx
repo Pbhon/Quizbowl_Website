@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { User } from "firebase/auth";
 import { useAuth } from "./auth-provider";
@@ -190,7 +190,11 @@ function Workspace({ user }: { user: User }) {
                 ))}
               </div>
               <WeakTopics rows={statistics.recommendations} />
-              <Activity statistics={statistics} />
+              <Activity
+                statistics={statistics}
+                user={user}
+                student={selected}
+              />
               <Heatmap
                 cells={
                   (selected
@@ -256,13 +260,16 @@ const percent = (value: number | null) =>
 function PerformanceTable({
   title,
   rows,
+  children,
 }: {
   title: string;
   rows: Breakdown[];
+  children?: ReactNode;
 }) {
   return (
     <section className="min-w-0 border border-rule p-4">
       <h3 className="mb-3 font-semibold">{title}</h3>
+      {children}
       {!rows.length ? (
         <p>No completed practice yet.</p>
       ) : (
@@ -316,14 +323,21 @@ function PerformanceTable({
   );
 }
 
-function Activity({ statistics }: { statistics: TeamDashboardData["team"] }) {
+function Activity({
+  statistics,
+  user,
+  student,
+}: {
+  statistics: TeamDashboardData["team"];
+  user: User;
+  student: string;
+}) {
   const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("daily");
   return (
     <section className="space-y-4">
       <h3 className="font-semibold">Practice activity</h3>
       <p className="text-sm text-muted-foreground">
-        Dates use {statistics.timeZone}. Weeks start Monday. Showing 30 days, 12
-        weeks, or 12 months.
+        Dates use {statistics.timeZone}. Weeks start Monday.
       </p>
       <label>
         Time period
@@ -339,11 +353,106 @@ function Activity({ statistics }: { statistics: TeamDashboardData["team"] }) {
         </select>
       </label>
       <Trend rows={statistics.activity[period]} />
-      <PerformanceTable
-        title={`${period} practice`}
-        rows={statistics.activity[period]}
-      />
+      {period === "daily" ? (
+        <DailyPractice
+          key={student}
+          statistics={statistics}
+          user={user}
+          student={student}
+        />
+      ) : (
+        <PerformanceTable
+          title={`${period} practice`}
+          rows={statistics.activity[period]}
+        />
+      )}
     </section>
+  );
+}
+
+function DailyPractice({
+  statistics,
+  user,
+  student,
+}: {
+  statistics: TeamDashboardData["team"];
+  user: User;
+  student: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [older, setOlder] = useState<Breakdown[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const recent = statistics.activity.daily;
+  const rows = expanded
+    ? recent.slice().reverse().concat(older)
+    : recent.slice(-7).reverse();
+  const oldest = rows.at(-1)?.label;
+  const hasMore =
+    expanded &&
+    oldest &&
+    statistics.firstPracticeDay &&
+    statistics.firstPracticeDay < oldest;
+
+  async function loadOlder(before: string) {
+    setLoading(true);
+    setError("");
+    try {
+      const params = new URLSearchParams({
+        dailyBefore: before,
+        timeZone: statistics.timeZone,
+      });
+      if (student) params.set("student", student);
+      const response = await fetch(`/api/team/dashboard?${params}`, {
+        headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+        cache: "no-store",
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error);
+      setOlder((previous) => [...previous, ...body.rows]);
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Older practice dates could not be loaded. Please retry.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <PerformanceTable title="Daily practice" rows={rows}>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={loading}
+          aria-expanded={expanded}
+          onClick={() => {
+            setExpanded(!expanded);
+            setOlder([]);
+            setError("");
+          }}
+        >
+          {expanded ? "Show last 7 days" : "Show last 30 days"}
+        </Button>
+        {hasMore && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={() => void loadOlder(oldest)}
+          >
+            {loading ? "Loading…" : "Load previous 30 days"}
+          </Button>
+        )}
+        <span aria-live="polite" className="text-sm text-muted-foreground">
+          Showing {rows.length} days
+        </span>
+      </div>
+      {error && <Notice error>{error}</Notice>}
+    </PerformanceTable>
   );
 }
 
